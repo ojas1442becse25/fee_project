@@ -1,145 +1,145 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Compass, Sparkles, RotateCcw, ArrowRight } from 'lucide-react';
+import { ArrowRight, Compass, RotateCcw, Sparkles } from 'lucide-react';
 import CareerResults from '../../components/career/CareerResults';
 import useDocumentTitle from '../../hooks/useDocumentTitle';
-import { calculateMatches } from '../../utils/careerMatcher';
-import { useCareerContext } from '../../context/CareerContext';
+import { getRecommendations } from '../../services/recommendationService';
+import { useDispatch, useSelector } from 'react-redux';
+import { demoLoaded, draftChanged, selectAssessmentComplete } from '../../store/appSlice';
+import { selectResultsProfile } from '../../store/selectResultsProfile';
 import Button from '../../components/ui/Button';
-import '../CareerDiscovery/CareerDiscovery.css';
-import '../CareerDiscovery/CareerDiscoveryEnhanced.css';
+import Footer from '../../components/home/Footer';
 import './CareerResults.css';
 
-// Demo sample profile for live evaluation and direct URL testing
-const SAMPLE_DEMO_PROFILE = {
-  name: 'Aarav Sharma',
-  email: 'aarav.sharma@example.com',
-  education: '12th',
-  stream: 'PCM',
-  marks: 88,
-  interests: ['Technology', 'Artificial Intelligence', 'Data Analysis', 'Mathematics'],
-  skills: ['Programming', 'Problem Solving', 'Analytical Thinking', 'Mathematics'],
-  priorities: ['High Salary', 'Innovation', 'Growth Opportunities'],
-  careerGoal: 'Technology',
-  entranceExam: 'JEE'
-};
-
-// CareerResultsPage
-// -----------------
-// The dedicated recommendations route (/career-recommendations & /career/results).
-// Reads the shared career profile from CareerContext (survives browser refresh).
-//
-// If accessed directly without an existing assessment:
-// Displays an informative empty state with option to start assessment or
-// load a demo profile (ideal for testing direct URL access).
-//
-// useMemo: recommendation calculation only re-runs when profile changes.
 const CareerResultsPage = () => {
   useDocumentTitle('Career Recommendations | Avenza');
   const navigate = useNavigate();
-  const { profile, saveProfile } = useCareerContext();
+  const dispatch = useDispatch();
+  const profile = useSelector(selectResultsProfile);
+  const isSample = !useSelector(selectAssessmentComplete);
 
-  // Recommendation engine runs memoized on the saved profile
+  const [categoryFilter, setCategoryFilter] = useState('All');
+
   const results = useMemo(
-    () => (profile ? calculateMatches(profile, 6) : []),
+    () => (profile ? getRecommendations(profile, 6) : []),
     [profile]
   );
 
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(results.map((c) => c.category)));
+    return ['All', ...unique];
+  }, [results]);
+
+  const filteredResults = useMemo(
+    () =>
+      categoryFilter === 'All'
+        ? results
+        : results.filter((c) => c.category === categoryFilter),
+    [results, categoryFilter]
+  );
+
   const handleRestart = () => {
-    try {
-      localStorage.removeItem('avenza_assessment_progress');
-    } catch {
-      // ignore storage errors
-    }
+    dispatch(draftChanged(null));
     navigate('/career-discovery');
   };
 
   const handleLoadDemo = () => {
-    saveProfile(SAMPLE_DEMO_PROFILE);
+    dispatch(demoLoaded());
   };
 
-  // If no profile exists yet, show an empty state with action options
   if (!profile) {
     return (
-      <div className="career-results-page">
-        <div className="career-results-inner">
+      <div className="career-results-page page-backdrop">
+        <div className="page-grid-overlay" aria-hidden="true" />
+        <div className="container-narrow results-empty-wrap">
           <motion.div
-            className="empty-recommendations-card"
+            className="empty-recommendations-card surface-card"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            style={{
-              background: 'var(--card)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              borderRadius: '20px',
-              padding: '3rem 2rem',
-              textAlign: 'center',
-              maxWidth: '600px',
-              margin: '3rem auto'
-            }}
           >
-            <div
-              style={{
-                width: '64px',
-                height: '64px',
-                borderRadius: '50%',
-                background: 'rgba(37, 99, 235, 0.12)',
-                color: 'var(--accent)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                margin: '0 auto 1.5rem'
-              }}
-            >
+            <div className="empty-rec-icon">
               <Compass size={32} />
             </div>
-
-            <h1 style={{ fontSize: '1.75rem', marginBottom: '0.75rem', color: 'var(--text)' }}>
-              No Career Matches Yet
-            </h1>
-
-            <p style={{ color: 'var(--text)', opacity: 0.75, lineHeight: 1.6, marginBottom: '2rem' }}>
-              Complete our guided 2-minute Career Discovery assessment to analyze your academic stream,
-              interests, and skills to generate personalized career recommendations.
+            <span className="eyebrow-pill">No Profile Scored Yet</span>
+            <h1>No Career Matches Yet</h1>
+            <p>
+              Complete the six-step assessment about your academic background, interests, and strengths—or preview a sample student profile instantly.
             </p>
-
-            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link to="/career-discovery" className="btn btn-primary">
-                <Sparkles size={18} />
+            <div className="empty-rec-actions">
+              <Link to="/career-discovery" className="btn btn-primary btn-lg">
                 <span>Take Career Assessment</span>
+                <ArrowRight size={17} />
               </Link>
-              <Button variant="secondary" onClick={handleLoadDemo} icon={ArrowRight}>
-                Load Demo Profile (Evaluation Mode)
+              <Button variant="secondary" size="lg" onClick={handleLoadDemo} icon={Sparkles}>
+                Preview sample results
               </Button>
             </div>
           </motion.div>
         </div>
+        <Footer />
       </div>
     );
   }
 
   return (
-    <div className="career-results-page">
-      <div className="career-results-inner">
+    <div className="career-results-page page-backdrop">
+      <div className="page-grid-overlay" aria-hidden="true" />
+
+      <div className="container results-shell">
         <motion.div
-          className="results-top-banner"
-          initial={{ opacity: 0, y: -12 }}
+          className="results-top-banner surface-card"
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
+          transition={{ duration: 0.35 }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
-            <p className="results-top-name" style={{ margin: 0 }}>
-              Hi {profile.name || 'there'} — here are your personalized career recommendations.
-            </p>
-            <Button variant="secondary" onClick={handleRestart} icon={RotateCcw}>
+          <div className="results-profile-context">
+            <span className="profile-status-pill">
+              {isSample ? 'Sample Profile' : 'Your Assessment'}
+            </span>
+            <div>
+              <strong className="results-top-name">
+                {profile.name || 'Student Profile'}
+              </strong>
+              <span className="results-top-meta">
+                {profile.stream} · {profile.marks}% marks · Goal: {profile.careerGoal || 'Open'}
+              </span>
+            </div>
+          </div>
+
+          <div className="results-banner-actions">
+            <Button variant="secondary" size="sm" onClick={handleRestart} icon={RotateCcw}>
               Retake Assessment
             </Button>
           </div>
         </motion.div>
 
-        <CareerResults results={results} onRestart={handleRestart} />
+        {categories.length > 2 && (
+          <div className="results-filter-bar" role="group" aria-label="Filter matches by category">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className={`results-filter-pill ${categoryFilter === cat ? 'active' : ''}`}
+                aria-pressed={categoryFilter === cat}
+                onClick={() => setCategoryFilter(cat)}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <CareerResults
+          results={filteredResults}
+          allResults={results}
+          isSample={isSample}
+          onRestart={handleRestart}
+        />
       </div>
+
+      <Footer />
     </div>
   );
 };

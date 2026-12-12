@@ -1,161 +1,217 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Sparkles, ArrowRight, Bookmark, User, Rocket, TrendingUp, MapPin } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
-import { useCareerContext } from '../../context/CareerContext';
+import { useSelector } from 'react-redux';
+import {
+  ArrowRight,
+  Bookmark,
+  Compass,
+  GraduationCap,
+  Rocket,
+  Sparkles,
+  TrendingUp,
+  UserCheck,
+} from 'lucide-react';
+import { selectAssessmentComplete, selectProfile, selectUser } from '../../store/appSlice';
 import useSavedCareers from '../../hooks/useSavedCareers';
-import { calculateMatches } from '../../utils/careerMatcher';
+import { getRecommendations } from '../../services/recommendationService';
+import MatchScore from '../../components/ui/MatchScore';
 import CareerInsight from '../../components/ui/CareerInsight';
 
-// DashboardHome
-// -------------
-// The default view inside the dashboard (index route).
-// Provides a welcome message, quick stats, shortcuts, and a
-// "Your Career Journey" panel built from the user's real stored data.
-const DashboardHome = () => {
-  const { user } = useAuth();
-  const { profile } = useCareerContext();
+export default function DashboardHome() {
+  const user = useSelector(selectUser);
+  const profile = useSelector(selectProfile);
+  const completed = useSelector(selectAssessmentComplete);
   const { savedCareers } = useSavedCareers();
 
-  // useMemo: the top match only recomputes when the stored profile changes.
-  const topMatch = useMemo(() => {
-    if (!profile) return null;
-    const results = calculateMatches(profile);
-    return results.length ? results[0] : null;
-  }, [profile]);
+  const topMatch = useMemo(
+    () => (completed && profile ? getRecommendations(profile, 1)[0] : null),
+    [completed, profile]
+  );
 
-  const hasAssessment = Boolean(topMatch);
+  const firstName = user?.name?.split(' ')[0] || 'there';
 
   return (
     <motion.div
       className="dash-home"
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
+      transition={{ duration: 0.35 }}
     >
-      <div className="dash-welcome">
-        <Sparkles size={28} className="dash-welcome-icon" />
-        <div>
-          <h1 className="dash-welcome-title">
-            Welcome back, {user?.name?.split(' ')[0] || 'there'}!
-          </h1>
+      {/* Welcome Banner */}
+      <div className="dash-welcome surface-card">
+        <div className="dash-welcome-copy">
+          <span className="eyebrow-pill">
+            <Sparkles size={12} />
+            <span>Personal Workspace</span>
+          </span>
+          <h1 className="dash-welcome-title">Welcome back, {firstName}</h1>
           <p className="dash-welcome-sub">
-            Manage your career journey from here.
+            Review your career match readiness, explore bookmarked roadmaps, and keep your academic profile up to date.
           </p>
         </div>
+
+        <div className="dash-actions">
+          <Link to="/career-discovery" className="btn btn-primary">
+            <Rocket size={17} />
+            <span>{completed ? 'Update Assessment' : 'Take Assessment'}</span>
+          </Link>
+          <Link to="/dashboard/profile" className="btn btn-secondary">
+            <span>Edit Profile</span>
+          </Link>
+        </div>
       </div>
 
-      {/* Quick stats */}
+      {/* Real User-Driven Telemetry Cards */}
       <div className="dash-stats">
-        <div className="dash-stat-card">
-          <Bookmark size={22} className="dash-stat-icon" />
-          <div>
-            <span className="dash-stat-number">{savedCareers.length}</span>
-            <span className="dash-stat-label">Saved Careers</span>
-          </div>
+        <div className="dash-stat-card surface-card">
+          <span className="dash-stat-icon">
+            <Bookmark size={18} />
+          </span>
+          <span className="dash-stat-number">{savedCareers.length}</span>
+          <span className="dash-stat-label">Saved Careers</span>
         </div>
-        <div className="dash-stat-card">
-          <User size={22} className="dash-stat-icon" />
-          <span className="dash-stat-label">Signed in as</span>
-          <span className="dash-stat-name">{user?.email || user?.name || 'User'}</span>
+
+        <div className="dash-stat-card surface-card">
+          <span className="dash-stat-icon">
+            <UserCheck size={18} />
+          </span>
+          <span className="dash-stat-number">{completed ? 'Ready' : 'Pending'}</span>
+          <span className="dash-stat-label">Assessment Status</span>
+        </div>
+
+        <div className="dash-stat-card surface-card">
+          <span className="dash-stat-icon">
+            <GraduationCap size={18} />
+          </span>
+          <span className="dash-stat-number">{profile?.stream || '—'}</span>
+          <span className="dash-stat-label">Academic Stream</span>
+        </div>
+
+        <div className="dash-stat-card surface-card">
+          <span className="dash-stat-icon">
+            <TrendingUp size={18} />
+          </span>
+          <span className="dash-stat-number">
+            {topMatch ? `${topMatch.matchScore}%` : '—'}
+          </span>
+          <span className="dash-stat-label">Top Match Score</span>
         </div>
       </div>
 
-      {/* Quick actions */}
-      <div className="dash-actions">
-        <Link to="/career-discovery" className="btn btn-primary">
-          <Rocket size={18} />
-          <span>Take Career Assessment</span>
-        </Link>
-        <Link to="/dashboard/saved-careers" className="btn btn-secondary">
-          <Bookmark size={18} />
-          <span>View Saved Careers</span>
-          <ArrowRight size={16} />
-        </Link>
-      </div>
-
-      {/* Daily Career Inspiration — Demonstrates Fetch API, Promises, async/await, useEffect, and conditional rendering */}
-      <CareerInsight />
-
-      {/* Your Career Journey — data always comes from the stored assessment. */}
-      <div className="journey">
+      {/* Primary Career Journey Spotlight */}
+      <section className="journey surface-card" aria-label="Career journey overview">
         <div className="journey-head">
-          <TrendingUp size={20} className="journey-icon" />
           <div>
-            <h2 className="journey-title">Your Career Journey</h2>
-            <p className="journey-sub">
-              Based on your latest assessment and saved careers.
-            </p>
+            <span className="pane-tag">Recommendation Spotlight</span>
+            <h2 className="journey-title">
+              {topMatch ? topMatch.title : 'Complete Your Assessment'}
+            </h2>
           </div>
+          {topMatch && (
+            <span className="journey-category-pill">{topMatch.category}</span>
+          )}
         </div>
 
-        <div className="journey-body">
-          {/* Top match — only when a completed assessment actually exists */}
-          {hasAssessment ? (
+        {topMatch ? (
+          <div className="journey-body">
             <div className="journey-match">
-              <div className="journey-match-scores">
-                <div className="journey-rank">
-                  <span className="journey-rank-num">{topMatch.matchScore}%</span>
-                  <span className="journey-rank-label">top match</span>
-                </div>
-                <div className="journey-star">
-                  <Sparkles size={18} />
-                  <span>{topMatch.title}</span>
+              <div className="journey-spotlight-row">
+                <MatchScore score={topMatch.matchScore} size={82} />
+                <div className="journey-spotlight-copy">
+                  <p className="journey-reason">{topMatch.personalReason}</p>
+                  <div className="journey-actions">
+                    <Link to="/career-recommendations" className="btn btn-primary btn-sm">
+                      <span>View All Results</span>
+                      <ArrowRight size={15} />
+                    </Link>
+                    <Link to={`/career/${topMatch.slug}`} className="btn btn-secondary btn-sm">
+                      <span>Open {topMatch.title} Roadmap</span>
+                    </Link>
+                  </div>
                 </div>
               </div>
-              {/* Small progress bar driven by the real match score */}
-              <div className="journey-bar">
-                <motion.div
-                  className="journey-bar-fill"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${topMatch.matchScore}%` }}
-                  transition={{ duration: 0.7 }}
-                />
+            </div>
+
+            <div className="journey-stats">
+              <div className="journey-stat">
+                <span className="journey-stat-label">Sample Range</span>
+                <span className="journey-stat-value">{topMatch.salary}</span>
               </div>
-              <p className="journey-reason">{topMatch.personalReason}</p>
-              <Link to="/career/results" className="btn btn-primary">
-                <span>View My Results</span>
-                <ArrowRight size={16} />
+              <div className="journey-stat">
+                <span className="journey-stat-label">Growth Outlook</span>
+                <span className="journey-stat-value">{topMatch.growth}</span>
+              </div>
+              <div className="journey-stat">
+                <span className="journey-stat-label">Academic Marks</span>
+                <span className="journey-stat-value">{profile?.marks ?? '—'}%</span>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="journey-empty">
+            <Compass size={32} className="journey-empty-icon" />
+            <h3>No completed assessment yet</h3>
+            <p>
+              Answer six quick questions about your studies, interests, and strengths to unlock personalized match percentages and roadmaps.
+            </p>
+            <Link to="/career-discovery" className="btn btn-primary">
+              <span>Start Career Discovery</span>
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+        )}
+      </section>
+
+      {/* Bottom Split: Saved Shortlist + Daily Career Inspiration */}
+      <div className="dash-bottom-grid">
+        <section className="dash-shortlist surface-card" aria-label="Saved careers preview">
+          <div className="shortlist-head">
+            <div>
+              <span className="pane-tag">Shortlist</span>
+              <h3>Saved Careers ({savedCareers.length})</h3>
+            </div>
+            <Link to="/dashboard/saved-careers" className="shortlist-all-link">
+              <span>Manage all</span>
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          {savedCareers.length === 0 ? (
+            <div className="shortlist-empty">
+              <p>You haven&apos;t saved any career roadmaps yet.</p>
+              <Link to="/career-recommendations" className="btn btn-secondary btn-sm">
+                <span>Browse Recommendations</span>
               </Link>
             </div>
           ) : (
-            <div className="journey-empty">
-              <MapPin size={32} className="journey-empty-icon" />
-              <h3>No assessment yet</h3>
-              <p>
-                Complete the Career Discovery to see your top matches here.
-              </p>
-              <Link to="/career-discovery" className="btn btn-primary">
-                <Rocket size={18} />
-                <span>Start the Assessment</span>
-              </Link>
+            <div className="shortlist-items">
+              {savedCareers.slice(0, 3).map((career) => (
+                <Link
+                  key={career.id}
+                  to={`/career/${career.slug}`}
+                  className="shortlist-item-row"
+                >
+                  <div>
+                    <strong>{career.title}</strong>
+                    <small>
+                      {career.category} · {career.salary}
+                    </small>
+                  </div>
+                  <div className="shortlist-item-right">
+                    {career.matchScore !== undefined && (
+                      <span className="shortlist-score">{career.matchScore}%</span>
+                    )}
+                    <ArrowRight size={15} />
+                  </div>
+                </Link>
+              ))}
             </div>
           )}
+        </section>
 
-          {/* Mini summary of what is stored — no fake numbers */}
-          <div className="journey-stats">
-            <div className="journey-stat">
-              <span className="journey-stat-value">
-                {hasAssessment ? 'Completed' : 'Pending'}
-              </span>
-              <span className="journey-stat-label">Assessment</span>
-            </div>
-            <div className="journey-stat">
-              <span className="journey-stat-value">{savedCareers.length}</span>
-              <span className="journey-stat-label">Saved Careers</span>
-            </div>
-            <div className="journey-stat">
-              <span className="journey-stat-value">
-                {profile?.stream || '—'}
-              </span>
-              <span className="journey-stat-label">Stream</span>
-            </div>
-          </div>
-        </div>
+        <CareerInsight />
       </div>
     </motion.div>
   );
-};
-
-export default DashboardHome;
+}

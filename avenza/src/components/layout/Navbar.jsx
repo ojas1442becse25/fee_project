@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
-import { NavLink, useNavigate, useLocation } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Menu,
   X,
@@ -9,160 +9,190 @@ import {
   LogOut,
   LogIn,
   Bookmark,
-  ChevronDown
-} from 'lucide-react'
-import { useAuth } from '../../context/AuthContext'
-import { useCareerContext } from '../../context/CareerContext'
-import './Navbar.css'
+  ChevronDown,
+  Compass,
+  BarChart3,
+  Layers,
+} from 'lucide-react';
+import useAuth from '../../hooks/useAuth';
+import useSavedCareers from '../../hooks/useSavedCareers';
+import BrandMark from '../ui/BrandMark';
+import './Navbar.css';
 
-/* Distinctive compass-rose SVG icon for the AVENZA brand. */
-function AvenzaIcon({ size = 20 }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      {/* Compass needle — forward-progress symbol */}
-      <path
-        d="M12 2L16 10L12 22L8 10L12 2Z"
-        fill="url(#avenza-icon-g)"
-        stroke="rgba(255,255,255,0.25)"
-        strokeWidth="0.5"
-      />
-      <path
-        d="M2 12L10 8L22 12L10 16L2 12Z"
-        fill="url(#avenza-icon-g2)"
-        stroke="rgba(255,255,255,0.15)"
-        strokeWidth="0.5"
-      />
-      <circle cx="12" cy="12" r="2.5" fill="#fff" opacity="0.95" />
-      <defs>
-        <linearGradient id="avenza-icon-g" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#60A5FA" />
-          <stop offset="1" stopColor="#A78BFA" />
-        </linearGradient>
-        <linearGradient id="avenza-icon-g2" x1="2" y1="12" x2="22" y2="12" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#38BDF8" />
-          <stop offset="1" stopColor="#818CF8" />
-        </linearGradient>
-      </defs>
-    </svg>
-  )
-}
+const NAV_LINKS = [
+  { name: 'Home', path: '/' },
+  { name: 'About', path: '/about' },
+  { name: 'Features', path: '/features' },
+  {
+    name: 'Discover',
+    path: '/career-discovery',
+    children: [
+      {
+        name: 'Career Assessment',
+        desc: '6-step guided evaluation',
+        path: '/career-discovery',
+        icon: Compass,
+      },
+      {
+        name: 'Career Results',
+        desc: 'Weighted match breakdowns',
+        path: '/career-recommendations',
+        icon: BarChart3,
+      },
+      {
+        name: 'Career Roadmaps',
+        desc: 'Browse 14 curated trajectories',
+        path: '/#career-library',
+        icon: Layers,
+      },
+    ],
+  },
+  { name: 'FAQ', path: '/faq' },
+  { name: 'Contact', path: '/contact' },
+];
 
 function Navbar() {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [isScrolled, setIsScrolled] = useState(false)
-  const [activeDropdown, setActiveDropdown] = useState(null)
-  const { user, logout } = useAuth()
-  const { savedCount } = useCareerContext()
-  const navigate = useNavigate()
-  const location = useLocation()
-  const prevPathRef = useRef(location.pathname)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState(null);
+  const { user, logout } = useAuth();
+  const { savedCount } = useSavedCareers();
+  const location = useLocation();
+  const mobileToggleRef = useRef(null);
+  const mobilePanelRef = useRef(null);
+  const prevPathRef = useRef(location.pathname + location.hash);
 
-  const isHome = location.pathname === '/'
+  const isHome = location.pathname === '/';
 
-  // Scroll listener for navbar state change
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20)
-    }
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+    const handleScroll = () => setIsScrolled(window.scrollY > 18);
+    const frameId = requestAnimationFrame(handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frameId);
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
-  // Close mobile menu on route change
   useEffect(() => {
-    if (prevPathRef.current !== location.pathname) {
-      prevPathRef.current = location.pathname
+    const currentKey = location.pathname + location.hash;
+    if (prevPathRef.current !== currentKey) {
+      prevPathRef.current = currentKey;
       const frameId = requestAnimationFrame(() => {
-        setIsMobileMenuOpen(false)
-        setActiveDropdown(null)
-      })
-      return () => cancelAnimationFrame(frameId)
+        setIsMobileMenuOpen(false);
+        setActiveDropdown(null);
+      });
+      return () => cancelAnimationFrame(frameId);
     }
-  }, [location.pathname])
+  }, [location.pathname, location.hash]);
 
-  // Prevent body scroll when mobile menu is open
   useEffect(() => {
-    document.body.style.overflow = isMobileMenuOpen ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
-  }, [isMobileMenuOpen])
+    document.body.style.overflow = isMobileMenuOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMobileMenuOpen]);
 
-  const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'About', path: '/about' },
-    { name: 'Features', path: '/features' },
-    {
-      name: 'Discover',
-      path: '/career-discovery',
-      children: [
-        { name: 'Career Assessment', path: '/career-discovery' },
-        { name: 'Recommendations', path: '/career-recommendations' },
-      ]
-    },
-    { name: 'FAQ', path: '/faq' },
-  ]
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const desktop = window.matchMedia('(min-width: 921px)');
+    const closeOnDesktop = (event) => {
+      if (event.matches) setIsMobileMenuOpen(false);
+    };
+    const panel = mobilePanelRef.current;
+    const frameId = requestAnimationFrame(() => panel?.querySelector('button, a')?.focus());
+    const handleMenuKey = (event) => {
+      if (event.key === 'Escape') {
+        setIsMobileMenuOpen(false);
+        mobileToggleRef.current?.focus();
+      }
+      if (event.key === 'Tab' && panel) {
+        const controls = [...panel.querySelectorAll('a[href], button')].filter(
+          (item) => item.getClientRects().length
+        );
+        const first = controls[0];
+        const last = controls.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
+    };
+    desktop.addEventListener('change', closeOnDesktop);
+    window.addEventListener('keydown', handleMenuKey);
+    return () => {
+      cancelAnimationFrame(frameId);
+      desktop.removeEventListener('change', closeOnDesktop);
+      window.removeEventListener('keydown', handleMenuKey);
+    };
+  }, [isMobileMenuOpen]);
 
   const toggleMobileMenu = useCallback(() => {
-    setIsMobileMenuOpen(prev => !prev)
-  }, [])
+    setIsMobileMenuOpen((prev) => !prev);
+  }, []);
 
   const closeMobileMenu = useCallback(() => {
-    setIsMobileMenuOpen(false)
-  }, [])
+    setIsMobileMenuOpen(false);
+    setActiveDropdown(null);
+  }, []);
 
   const handleLogout = useCallback(() => {
-    logout()
-    closeMobileMenu()
-    navigate('/')
-  }, [logout, closeMobileMenu, navigate])
+    logout();
+    closeMobileMenu();
+  }, [logout, closeMobileMenu]);
 
   const handleDropdownToggle = useCallback((name) => {
-    setActiveDropdown(prev => (prev === name ? null : name))
-  }, [])
+    setActiveDropdown((prev) => (prev === name ? null : name));
+  }, []);
 
   return (
     <>
-      <motion.nav
+      <header
         className={`navbar${isScrolled || !isHome ? ' navbar-scrolled' : ''}${isHome ? ' navbar-home' : ''}`}
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        role="navigation"
-        aria-label="Main navigation"
       >
         <div className="navbar-inner">
-          {/* Logo */}
-          <NavLink to="/" className="navbar-logo" aria-label="Avenza Home">
+          <NavLink to="/" className="navbar-logo" aria-label="AVENZA Home">
             <div className="logo-icon-wrap">
-              <AvenzaIcon size={18} />
+              <BrandMark size={20} />
             </div>
             <span className="logo-text">AVENZA</span>
           </NavLink>
 
-          {/* Desktop Navigation */}
-          <nav className="navbar-links" aria-label="Site navigation">
-            {navLinks.map((link) =>
+          <nav className="navbar-links" aria-label="Main navigation">
+            {NAV_LINKS.map((link) =>
               link.children ? (
                 <div
                   key={link.path}
                   className="nav-dropdown-wrapper"
                   onMouseEnter={() => setActiveDropdown(link.name)}
                   onMouseLeave={() => setActiveDropdown(null)}
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) {
+                      setActiveDropdown(null);
+                    }
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape' && activeDropdown) {
+                      setActiveDropdown(null);
+                      event.currentTarget.querySelector('button')?.focus();
+                    }
+                  }}
                 >
                   <button
+                    type="button"
                     className={`nav-link nav-dropdown-trigger${
-                      link.children.some(c => c.path === location.pathname) ? ' nav-link-active' : ''
+                      link.children.some((c) => c.path === location.pathname) ||
+                      location.pathname.startsWith('/career')
+                        ? ' nav-link-active'
+                        : ''
                     }`}
                     aria-expanded={activeDropdown === link.name}
-                    aria-haspopup="true"
+                    onClick={() => handleDropdownToggle(link.name)}
                   >
-                    {link.name}
+                    <span>{link.name}</span>
                     <ChevronDown
                       size={14}
                       className={`dropdown-chevron${activeDropdown === link.name ? ' open' : ''}`}
@@ -174,23 +204,32 @@ function Navbar() {
                         className="nav-dropdown-panel"
                         initial={{ opacity: 0, y: 8, scale: 0.97 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 8, scale: 0.97 }}
-                        transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                        role="menu"
+                        exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                        transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                       >
-                        {link.children.map((child) => (
-                          <NavLink
-                            key={child.path}
-                            to={child.path}
-                            className={({ isActive }) =>
-                              `dropdown-item${isActive ? ' dropdown-item-active' : ''}`
-                            }
-                            role="menuitem"
-                            onClick={() => setActiveDropdown(null)}
-                          >
-                            {child.name}
-                          </NavLink>
-                        ))}
+                        {link.children.map((child) => {
+                          const ChildIcon = child.icon;
+                          return (
+                            <NavLink
+                              key={child.path}
+                              to={child.path}
+                              className={({ isActive }) =>
+                                `dropdown-item${
+                                  isActive && !child.path.includes('#') ? ' dropdown-item-active' : ''
+                                }`
+                              }
+                              onClick={() => setActiveDropdown(null)}
+                            >
+                              <span className="dropdown-item-icon">
+                                <ChildIcon size={16} />
+                              </span>
+                              <span className="dropdown-item-copy">
+                                <span className="dropdown-item-title">{child.name}</span>
+                                <span className="dropdown-item-desc">{child.desc}</span>
+                              </span>
+                            </NavLink>
+                          );
+                        })}
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -210,82 +249,64 @@ function Navbar() {
             )}
           </nav>
 
-          {/* Desktop Actions */}
           <div className="navbar-actions">
             {user ? (
               <>
                 <NavLink
                   to="/dashboard/saved-careers"
                   className={({ isActive }) =>
-                    isActive ? 'btn-ghost nav-link-active' : 'btn-ghost'
+                    isActive ? 'btn-nav-ghost btn-nav-ghost-active' : 'btn-nav-ghost'
                   }
                   title="Saved careers"
                 >
-                  <Bookmark size={17} />
+                  <Bookmark size={16} />
                   <span>Saved</span>
-                  {savedCount > 0 && (
-                    <span className="saved-badge">{savedCount}</span>
-                  )}
+                  {savedCount > 0 && <span className="saved-badge">{savedCount}</span>}
                 </NavLink>
-                <NavLink to="/dashboard" className="btn-ghost">
-                  <LayoutDashboard size={17} />
+                <NavLink
+                  to="/dashboard"
+                  className={({ isActive }) =>
+                    isActive && location.pathname === '/dashboard'
+                      ? 'btn-nav-ghost btn-nav-ghost-active'
+                      : 'btn-nav-ghost'
+                  }
+                >
+                  <LayoutDashboard size={16} />
                   <span>Dashboard</span>
                 </NavLink>
-                <button className="btn-nav-cta" onClick={handleLogout}>
-                  <LogOut size={17} />
+                <button type="button" className="btn-nav-cta" onClick={handleLogout}>
+                  <LogOut size={15} />
                   <span>Sign Out</span>
                 </button>
               </>
             ) : (
               <>
-                <NavLink to="/login" className="btn-ghost">
-                  <LogIn size={17} />
+                <NavLink to="/login" className="btn-nav-ghost">
+                  <LogIn size={16} />
                   <span>Sign In</span>
                 </NavLink>
                 <NavLink to="/career-discovery" className="btn-nav-cta">
                   <span>Get Started</span>
-                  <ArrowRight size={16} />
+                  <ArrowRight size={15} />
                 </NavLink>
               </>
             )}
           </div>
 
-          {/* Mobile Hamburger */}
           <button
+            ref={mobileToggleRef}
+            type="button"
             className="mobile-menu-button"
             onClick={toggleMobileMenu}
             aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-menu-panel"
           >
-            <AnimatePresence mode="wait" initial={false}>
-              {isMobileMenuOpen ? (
-                <motion.span
-                  key="close"
-                  initial={{ rotate: -90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: 90, opacity: 0 }}
-                  transition={{ duration: 0.18 }}
-                >
-                  <X size={22} />
-                </motion.span>
-              ) : (
-                <motion.span
-                  key="menu"
-                  initial={{ rotate: 90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: -90, opacity: 0 }}
-                  transition={{ duration: 0.18 }}
-                >
-                  <Menu size={22} />
-                </motion.span>
-              )}
-            </AnimatePresence>
+            {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
-      </motion.nav>
+      </header>
 
-      {/* Mobile Menu */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <>
@@ -294,36 +315,47 @@ function Navbar() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.22 }}
+              transition={{ duration: 0.2 }}
               onClick={closeMobileMenu}
               aria-hidden="true"
             />
             <motion.div
               id="mobile-menu-panel"
+              ref={mobilePanelRef}
               className="mobile-menu"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 28, stiffness: 250, mass: 0.8 }}
+              transition={{ type: 'spring', damping: 30, stiffness: 280 }}
               role="dialog"
               aria-modal="true"
               aria-label="Navigation menu"
             >
               <div className="mobile-menu-content">
-                {/* Mobile Logo */}
                 <div className="mobile-menu-logo">
                   <div className="logo-icon-wrap">
-                    <AvenzaIcon size={16} />
+                    <BrandMark size={18} />
                   </div>
                   <span className="logo-text">AVENZA</span>
+                  <button
+                    type="button"
+                    className="mobile-menu-button mobile-menu-dismiss"
+                    aria-label="Close navigation menu"
+                    onClick={() => {
+                      closeMobileMenu();
+                      mobileToggleRef.current?.focus();
+                    }}
+                  >
+                    <X size={20} />
+                  </button>
                 </div>
 
-                {/* Mobile Nav Links */}
                 <nav className="mobile-nav-links" aria-label="Mobile navigation">
-                  {navLinks.map((link, index) =>
+                  {NAV_LINKS.map((link) =>
                     link.children ? (
                       <div key={link.path} className="mobile-dropdown-section">
                         <button
+                          type="button"
                           className="mobile-nav-link mobile-nav-section-label"
                           onClick={() => handleDropdownToggle(link.name)}
                           aria-expanded={activeDropdown === link.name}
@@ -348,7 +380,11 @@ function Navbar() {
                                   key={child.path}
                                   to={child.path}
                                   className={({ isActive }) =>
-                                    `mobile-nav-link mobile-child-link${isActive ? ' mobile-nav-link-active' : ''}`
+                                    `mobile-nav-link mobile-child-link${
+                                      isActive && !child.path.includes('#')
+                                        ? ' mobile-nav-link-active'
+                                        : ''
+                                    }`
                                   }
                                   onClick={closeMobileMenu}
                                 >
@@ -360,53 +396,58 @@ function Navbar() {
                         </AnimatePresence>
                       </div>
                     ) : (
-                      <motion.div
+                      <NavLink
                         key={link.path}
-                        initial={{ opacity: 0, x: 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: index * 0.07, duration: 0.3 }}
+                        to={link.path}
+                        className={({ isActive }) =>
+                          isActive ? 'mobile-nav-link mobile-nav-link-active' : 'mobile-nav-link'
+                        }
+                        end={link.path === '/'}
+                        onClick={closeMobileMenu}
                       >
-                        <NavLink
-                          to={link.path}
-                          className={({ isActive }) =>
-                            isActive ? 'mobile-nav-link mobile-nav-link-active' : 'mobile-nav-link'
-                          }
-                          end={link.path === '/'}
-                          onClick={closeMobileMenu}
-                        >
-                          {link.name}
-                        </NavLink>
-                      </motion.div>
+                        {link.name}
+                      </NavLink>
                     )
                   )}
                 </nav>
 
-                {/* Mobile Actions */}
                 <div className="mobile-actions">
                   {user ? (
                     <>
-                      <NavLink to="/dashboard/saved-careers" className="btn-mobile-ghost" onClick={closeMobileMenu}>
-                        <Bookmark size={18} />
+                      <NavLink
+                        to="/dashboard/saved-careers"
+                        className="btn btn-secondary"
+                        onClick={closeMobileMenu}
+                      >
+                        <Bookmark size={17} />
                         <span>Saved Careers {savedCount > 0 ? `(${savedCount})` : ''}</span>
                       </NavLink>
-                      <NavLink to="/dashboard" className="btn-mobile-ghost" onClick={closeMobileMenu}>
-                        <LayoutDashboard size={18} />
+                      <NavLink
+                        to="/dashboard"
+                        className="btn btn-secondary"
+                        onClick={closeMobileMenu}
+                      >
+                        <LayoutDashboard size={17} />
                         <span>Dashboard</span>
                       </NavLink>
-                      <button className="btn-mobile-cta" onClick={handleLogout}>
-                        <LogOut size={18} />
+                      <button type="button" className="btn btn-primary" onClick={handleLogout}>
+                        <LogOut size={17} />
                         <span>Sign Out</span>
                       </button>
                     </>
                   ) : (
                     <>
-                      <NavLink to="/login" className="btn-mobile-ghost" onClick={closeMobileMenu}>
-                        <LogIn size={18} />
+                      <NavLink to="/login" className="btn btn-secondary" onClick={closeMobileMenu}>
+                        <LogIn size={17} />
                         <span>Sign In</span>
                       </NavLink>
-                      <NavLink to="/career-discovery" className="btn-mobile-cta" onClick={closeMobileMenu}>
+                      <NavLink
+                        to="/career-discovery"
+                        className="btn btn-primary"
+                        onClick={closeMobileMenu}
+                      >
                         <span>Get Started</span>
-                        <ArrowRight size={18} />
+                        <ArrowRight size={17} />
                       </NavLink>
                     </>
                   )}
@@ -417,7 +458,7 @@ function Navbar() {
         )}
       </AnimatePresence>
     </>
-  )
+  );
 }
 
-export default Navbar
+export default Navbar;

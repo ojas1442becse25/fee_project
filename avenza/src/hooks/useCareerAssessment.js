@@ -1,137 +1,53 @@
-import { useCallback, useEffect, useState } from 'react';
-import { assessmentQuestions } from '../data/assessmentQuestions';
-import { useLocalStorage } from './useLocalStorage';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  ASSESSMENT_TOTAL_STEPS,
+  clampAssessmentStep,
+  createAssessmentForm,
+  getFirstIncompleteStep,
+} from '../services/assessmentService';
+import {
+  draftFormPatched,
+  draftOptionToggled,
+  draftStepChanged,
+  selectDraft,
+  selectUser,
+} from '../store/appSlice';
 
-const initialFormData = {
-  name: '',
-  class: '',
-  stream: '',
-  marks: '75',
-  entranceExam: '',
-  interests: [],
-  skills: [],
-  budget: 'Medium',
-  workStyle: '',
-  workPreferences: [],
-  careerGoal: '',
-  priorities: [],
-  preferredState: '',
-  preferredCity: ''
-};
+export default function useCareerAssessment() {
+  const dispatch = useDispatch();
+  const draft = useSelector(selectDraft);
+  const user = useSelector(selectUser);
 
-// useCareerAssessment
-// -------------------
-// Custom hook that owns ALL the state of the multi-step Career
-// Discovery form. The step components only receive values + handlers
-// through props (lifting state up to this hook).
-//
-// It manages:
-//  - currentStep         - which question step the user is on
-//  - formData (answers)  - every answer collected so far
-//  - selecting/multi-select options (toggleOption / selectOption)
-//  - validation          - canContinue()
-//  - next / previous step
-//  - reset the assessment
-//  - persistence         - restores unfinished progress from localStorage
-export function useCareerAssessment() {
-  const totalSteps = assessmentQuestions.length;
+  const formData = {
+    ...createAssessmentForm(user?.name ?? ''),
+    ...(draft?.form ?? {}),
+  };
 
-  // Restore any unfinished assessment from localStorage (page refresh).
-  const [savedProgress, setSavedProgress] = useLocalStorage('avenza_assessment_progress', null);
+  const firstIncompleteStep = getFirstIncompleteStep(formData);
+  const currentStep = clampAssessmentStep(draft?.step, firstIncompleteStep);
+  const canContinue = currentStep < firstIncompleteStep
+    || (currentStep === ASSESSMENT_TOTAL_STEPS && firstIncompleteStep === ASSESSMENT_TOTAL_STEPS);
 
-  const [currentStep, setCurrentStep] = useState(savedProgress?.step || 1);
-  const [formData, setFormData] = useState({
-    ...initialFormData,
-    ...(savedProgress?.form || {})
-  });
-
-  // Auto-save progress whenever the step or an answer changes.
-  useEffect(() => {
-    setSavedProgress({ step: currentStep, form: formData });
-  }, [currentStep, formData, setSavedProgress]);
-
-  // ---- Updater utilities ------------------------------------------
-
-  // Merge partial updates (used by controlled text inputs + sliders).
-  const updateForm = useCallback((updates) => {
-    setFormData((prev) => ({ ...prev, ...updates }));
-  }, []);
-
-  // Toggle a multi-select array field (interests, skills, priorities...).
-  const toggleOption = useCallback((field, value) => {
-    setFormData((prev) => {
-      const current = prev[field] || [];
-      const updated = current.includes(value)
-        ? current.filter((item) => item !== value)
-        : [...current, value];
-      return { ...prev, [field]: updated };
-    });
-  }, []);
-
-  // Set a single-choice field (stream, careerGoal, entranceExam...).
-  const selectOption = useCallback((field, value) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-  }, []);
-
-  // ---- Validation --------------------------------------------------
-
-  // Whether the current step has the required answer(s) to continue.
-  const canContinue = (() => {
-    switch (currentStep) {
-      case 1:
-        return Boolean(formData.name && formData.name.trim().length > 0 && formData.class);
-      case 2: {
-        const marksNum = Number(formData.marks);
-        return Boolean(
-          formData.stream &&
-          formData.marks !== '' &&
-          !isNaN(marksNum) &&
-          marksNum >= 0 &&
-          marksNum <= 100
-        );
-      }
-      case 3:
-        return (formData.interests || []).length > 0;
-      case 4:
-        return (formData.skills || []).length > 0;
-      case 5:
-        return Boolean(formData.careerGoal && formData.entranceExam);
-      case 6:
-        return true; // summary step
-      default:
-        return false;
-    }
-  })();
-
-  // ---- Navigation --------------------------------------------------
-
-  const goNext = useCallback(() => {
-    if (canContinue && currentStep < totalSteps) {
-      setCurrentStep((step) => step + 1);
-    }
-  }, [canContinue, currentStep, totalSteps]);
-
-  const goBack = useCallback(() => {
-    setCurrentStep((step) => Math.max(1, step - 1));
-  }, []);
-
-  const reset = useCallback(() => {
-    setCurrentStep(1);
-    setFormData(initialFormData);
-  }, []);
+  // Reducer-based updates always read the latest draft, so rapid clicks or
+  // batched events can never overwrite a selection with stale render state.
+  const updateForm = (changes) => dispatch(draftFormPatched(changes));
+  const toggleOption = (field, value) => dispatch(draftOptionToggled({ field, value }));
 
   return {
     currentStep,
     formData,
-    totalSteps,
+    totalSteps: ASSESSMENT_TOTAL_STEPS,
     updateForm,
     toggleOption,
-    selectOption,
+    selectOption: (field, value) => dispatch(draftFormPatched({ [field]: value })),
     canContinue,
-    goNext,
-    goBack,
-    reset
+    goNext: () => {
+      if (canContinue && currentStep < ASSESSMENT_TOTAL_STEPS) {
+        dispatch(draftStepChanged(currentStep + 1));
+      }
+    },
+    goBack: () => {
+      if (currentStep > 1) dispatch(draftStepChanged(currentStep - 1));
+    },
   };
 }
-
-export default useCareerAssessment;

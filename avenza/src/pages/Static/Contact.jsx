@@ -1,25 +1,28 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Mail, Send, CheckCircle2, MapPin, Clock, Headphones } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Mail, MessageSquare, Send, Sparkles } from 'lucide-react';
 import FormField from '../../components/ui/FormField';
 import Button from '../../components/ui/Button';
 import useDocumentTitle from '../../hooks/useDocumentTitle';
+import { EMAIL_RE } from '../../services/accountService';
+import Footer from '../../components/home/Footer';
+import './StaticPages.css';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CONTACT_EMAIL = 'support@avenza.edu';
 
-function Contact() {
+export default function Contact() {
   useDocumentTitle('Contact Us | Avenza');
 
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     subject: '',
-    message: ''
+    message: '',
   });
 
   const [errors, setErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [draftUrl, setDraftUrl] = useState('');
 
   const validate = () => {
     const errs = {};
@@ -45,211 +48,157 @@ function Contact() {
   };
 
   const handleChange = (field, value) => {
+    setDraftUrl('');
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: '' }));
     }
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (!validate()) return;
 
-    setIsSubmitting(true);
-    setIsSuccess(false);
-
-    try {
-      // Simulate async network submission
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      setIsSuccess(true);
-      setFormData({
-        name: '',
-        email: '',
-        subject: '',
-        message: ''
-      });
-    } catch {
-      setErrors({ form: 'Failed to send message. Please try again.' });
-    } finally {
-      setIsSubmitting(false);
-    }
+    const { name, email, subject, message } = formData;
+    const body = `${message.trim()}\r\n\r\n${name.trim()}\r\n${email.trim()}`;
+    setDraftUrl(
+      `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject.trim())}&body=${encodeURIComponent(body)}`
+    );
   };
 
   return (
-    <div className="static-page" style={{ maxWidth: '1000px', margin: '0 auto', padding: '7rem 1.5rem 4rem' }}>
-      <motion.div
-        className="static-hero"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="static-badge">
-          <Headphones size={14} />
-          <span>Support & Inquiries</span>
-        </div>
-        <h1 className="static-hero-title">Get in Touch with Avenza</h1>
-        <p className="static-hero-sub">
-          Have questions about your career assessment, platform features, or academic guidance?
-          We are here to support your career discovery journey.
-        </p>
-      </motion.div>
+    <div className="static-page page-backdrop">
+      <div className="page-grid-overlay" aria-hidden="true" />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2rem', marginTop: '2.5rem' }}>
-        {/* Contact Info Cards */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-          <div
-            style={{
-              background: 'var(--card)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              borderRadius: '16px',
-              padding: '1.5rem',
-              display: 'flex',
-              gap: '1rem',
-              alignItems: 'flex-start'
-            }}
-          >
-            <div style={{ padding: '0.75rem', borderRadius: '12px', background: 'rgba(37, 99, 235, 0.15)', color: 'var(--accent)' }}>
-              <Mail size={22} />
-            </div>
-            <div>
-              <h3 style={{ fontSize: '1.05rem', color: 'var(--text)', marginBottom: '0.25rem' }}>Email Us</h3>
-              <p style={{ color: 'var(--text)', opacity: 0.7, fontSize: '0.875rem' }}>support@avenza.edu</p>
-              <p style={{ color: 'var(--text)', opacity: 0.7, fontSize: '0.875rem' }}>advisors@avenza.edu</p>
-            </div>
-          </div>
-
-          <div
-            style={{
-              background: 'var(--card)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              borderRadius: '16px',
-              padding: '1.5rem',
-              display: 'flex',
-              gap: '1rem',
-              alignItems: 'flex-start'
-            }}
-          >
-            <div style={{ padding: '0.75rem', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.15)', color: 'var(--success)' }}>
-              <Clock size={22} />
-            </div>
-            <div>
-              <h3 style={{ fontSize: '1.05rem', color: 'var(--text)', marginBottom: '0.25rem' }}>Student Advisory Hours</h3>
-              <p style={{ color: 'var(--text)', opacity: 0.7, fontSize: '0.875rem' }}>Monday – Friday: 9:00 AM – 6:00 PM IST</p>
-              <p style={{ color: 'var(--text)', opacity: 0.7, fontSize: '0.875rem' }}>Weekend: Mentorship webinars available</p>
-            </div>
-          </div>
-
-          <div
-            style={{
-              background: 'var(--card)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              borderRadius: '16px',
-              padding: '1.5rem',
-              display: 'flex',
-              gap: '1rem',
-              alignItems: 'flex-start'
-            }}
-          >
-            <div style={{ padding: '0.75rem', borderRadius: '12px', background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc' }}>
-              <MapPin size={22} />
-            </div>
-            <div>
-              <h3 style={{ fontSize: '1.05rem', color: 'var(--text)', marginBottom: '0.25rem' }}>Academic Project</h3>
-              <p style={{ color: 'var(--text)', opacity: 0.7, fontSize: '0.875rem' }}>Front End Engineering-II Project</p>
-              <p style={{ color: 'var(--text)', opacity: 0.7, fontSize: '0.875rem' }}>Avenza Career Discovery System</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Contact Form */}
-        <div
-          style={{
-            background: 'var(--card)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            borderRadius: '20px',
-            padding: '2rem'
-          }}
+      <div className="container contact-container">
+        <motion.header
+          className="static-hero"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
         >
-          <h2 style={{ fontSize: '1.25rem', marginBottom: '1.5rem', color: 'var(--text)' }}>
-            Send us a Message
-          </h2>
+          <span className="eyebrow-pill">
+            <MessageSquare size={13} />
+            <span>Contact &amp; Advising</span>
+          </span>
+          <h1 className="static-hero-title">Get in Touch</h1>
+          <p className="static-hero-sub">
+            Have a question about your assessment, career roadmap, or academic prerequisites? Prepare an email draft here and launch it directly in your mail app.
+          </p>
+        </motion.header>
 
-          {isSuccess && (
-            <div
-              style={{
-                background: 'rgba(16, 185, 129, 0.1)',
-                border: '1px solid rgba(16, 185, 129, 0.25)',
-                borderRadius: '12px',
-                padding: '1rem',
-                marginBottom: '1.5rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
-                color: '#34d399'
-              }}
-              role="status"
-            >
-              <CheckCircle2 size={20} />
-              <span>Thank you! Your inquiry has been submitted. Our career counseling team will reach out soon.</span>
+        <div className="contact-layout-grid">
+          <aside className="contact-info-card surface-card" aria-label="Contact channels">
+            <span className="pane-tag">Direct Channels</span>
+            <h2>Write to AVENZA</h2>
+            <p className="contact-lead">
+              Because AVENZA currently runs entirely in your browser without a remote server, submitting this form prepares a clean pre-filled email draft for your default email client.
+            </p>
+
+            <div className="contact-channel-list">
+              <div className="contact-channel-item">
+                <span className="channel-icon">
+                  <Mail size={18} />
+                </span>
+                <div>
+                  <small>Platform Support</small>
+                  <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                </div>
+              </div>
+
+              <div className="contact-channel-item">
+                <span className="channel-icon">
+                  <Sparkles size={18} />
+                </span>
+                <div>
+                  <small>Academic Advising</small>
+                  <a href="mailto:advisors@avenza.edu">advisors@avenza.edu</a>
+                </div>
+              </div>
             </div>
-          )}
 
-          <form onSubmit={handleSubmit} noValidate>
-            <FormField
-              id="contact-name"
-              label="Your Name"
-              required
-              value={formData.name}
-              onChange={(e) => handleChange('name', e.target.value)}
-              placeholder="e.g. Aarav Sharma"
-              error={errors.name}
-            />
+            <div className="contact-quick-links">
+              <span>Looking for quick answers?</span>
+              <Link to="/faq" className="contact-faq-link">
+                Browse Frequently Asked Questions →
+              </Link>
+            </div>
+          </aside>
 
-            <FormField
-              id="contact-email"
-              label="Email Address"
-              type="email"
-              required
-              value={formData.email}
-              onChange={(e) => handleChange('email', e.target.value)}
-              placeholder="you@example.com"
-              error={errors.email}
-            />
+          <section className="contact-form-card surface-card" aria-labelledby="message-heading">
+            <h2 id="message-heading">Prepare a Message</h2>
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="contact-form-row">
+                <FormField
+                  id="contact-name"
+                  label="Your Name"
+                  required
+                  value={formData.name}
+                  onChange={(e) => handleChange('name', e.target.value)}
+                  placeholder="e.g. Aarav Sharma"
+                  error={errors.name}
+                />
 
-            <FormField
-              id="contact-subject"
-              label="Subject"
-              required
-              value={formData.subject}
-              onChange={(e) => handleChange('subject', e.target.value)}
-              placeholder="e.g. Question regarding PCM Career Roadmap"
-              error={errors.subject}
-            />
+                <FormField
+                  id="contact-email"
+                  label="Email Address"
+                  type="email"
+                  required
+                  value={formData.email}
+                  onChange={(e) => handleChange('email', e.target.value)}
+                  placeholder="you@example.com"
+                  error={errors.email}
+                />
+              </div>
 
-            <FormField
-              id="contact-message"
-              label="Message"
-              type="textarea"
-              required
-              value={formData.message}
-              onChange={(e) => handleChange('message', e.target.value)}
-              placeholder="Write your question or feedback here..."
-              error={errors.message}
-            />
+              <FormField
+                id="contact-subject"
+                label="Subject"
+                required
+                value={formData.subject}
+                onChange={(e) => handleChange('subject', e.target.value)}
+                placeholder="e.g. Question regarding PCM Career Roadmap"
+                error={errors.subject}
+              />
 
-            <Button
-              type="submit"
-              icon={Send}
-              disabled={isSubmitting}
-              style={{ width: '100%', marginTop: '0.5rem' }}
-            >
-              {isSubmitting ? 'Sending Message...' : 'Send Message'}
-            </Button>
-          </form>
+              <FormField
+                id="contact-message"
+                label="Message"
+                type="textarea"
+                required
+                value={formData.message}
+                onChange={(e) => handleChange('message', e.target.value)}
+                placeholder="Write your question or feedback here..."
+                error={errors.message}
+              />
+
+              <Button type="submit" icon={Send} style={{ width: '100%' }}>
+                Prepare Email Draft
+              </Button>
+            </form>
+
+            {draftUrl && (
+              <motion.div
+                className="contact-draft-banner"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                role="status"
+              >
+                <div className="draft-banner-copy">
+                  <CheckCircle2 size={18} />
+                  <span>Your email draft is ready to open, review, and send in your email app.</span>
+                </div>
+                <a className="btn btn-secondary btn-sm" href={draftUrl}>
+                  <span>Open Email Draft</span>
+                  <ExternalLink size={14} />
+                </a>
+              </motion.div>
+            )}
+          </section>
         </div>
       </div>
+
+      <Footer />
     </div>
   );
 }
-
-export default Contact;

@@ -1,35 +1,55 @@
-import { useCareerContext } from '../context/CareerContext';
+import { useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { createSelector } from '@reduxjs/toolkit';
+import { listCareers } from '../services/careerService';
+import { getAllRecommendations } from '../services/recommendationService';
+import { bookmarkToggled, bookmarksCleared, selectProfile, selectSaved } from '../store/appSlice';
 
-// useSavedCareers
-// ---------------
-// Custom hook that provides access to the global saved careers state
-// managed by CareerContext. Persisted to localStorage ('avenza_saved_careers').
-//
-// Returns:
-//  - savedCareers: full career objects with match snapshot
-//  - savedIds: array of saved career IDs
-//  - savedCount: number of saved careers
-//  - isSaved(id): boolean check
-//  - toggleSave(careerOrId): toggle save status
-//  - clearSaved(): remove all saved careers
-export function useSavedCareers() {
-  const {
-    savedCareers,
-    savedIds,
-    savedCount,
-    isSaved,
-    toggleSave,
-    clearSaved
-  } = useCareerContext();
+const safeArray = (value) => (Array.isArray(value) ? value : []);
+
+// Saved entries store only normalized ids/scores. Match percentages are
+// recomputed from the current profile so edits immediately refresh the
+// shortlist instead of leaving stale scores behind.
+const selectSavedCareers = createSelector([selectSaved, selectProfile], (entries, profile) => {
+  const liveMatches = profile ? getAllRecommendations(profile) : [];
+  const matchesById = new Map(liveMatches.map((career) => [career.id, career]));
+  const careers = safeArray(listCareers());
+
+  return safeArray(entries).flatMap((entry) => {
+    const career = careers.find(({ id }) => id === entry?.id);
+    if (!career) return [];
+
+    const live = matchesById.get(career.id);
+    if (live) {
+      return [{
+        ...career,
+        matchScore: live.matchScore,
+        matchDetails: live.matchDetails,
+        matchReasons: live.matchReasons,
+        personalReason: live.personalReason,
+      }];
+    }
+
+    return [{ ...career, ...entry }];
+  });
+});
+
+export default function useSavedCareers() {
+  const dispatch = useDispatch();
+  const savedCareers = useSelector(selectSavedCareers);
+
+  const toggleSave = useCallback((career) => {
+    if (!career?.id) return;
+    dispatch(bookmarkToggled(career));
+  }, [dispatch]);
+
+  const clearSaved = useCallback(() => dispatch(bookmarksCleared()), [dispatch]);
 
   return {
     savedCareers,
-    savedIds,
-    savedCount,
-    isSaved,
+    savedCount: savedCareers.length,
+    isSaved: (id) => savedCareers.some((career) => career.id === id),
     toggleSave,
-    clearSaved
+    clearSaved,
   };
 }
-
-export default useSavedCareers;

@@ -1,301 +1,223 @@
-import { motion, useReducedMotion } from 'framer-motion'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
-  Sparkles,
-  Map,
-  TrendingUp,
-  GraduationCap,
-  ShieldCheck,
   ArrowRight,
   CheckCircle2,
-  GitBranch
-} from 'lucide-react'
-import SectionHeader from './SectionHeader'
-import './FeaturesSection.css'
+  GraduationCap,
+  Lock,
+  Scale,
+  Sliders,
+  XCircle,
+} from 'lucide-react';
+import { assessmentQuestions } from '../../data/assessmentQuestions';
+import './FeaturesSection.css';
 
-function FeaturesSection() {
-  const navigate = useNavigate()
-  const shouldReduceMotion = useReducedMotion()
+const SCORING_VECTORS = [
+  { label: 'Academic Stream Match', points: 25, desc: 'Matches PCM, PCB, Commerce, Arts & Other prerequisites' },
+  { label: 'Interests Alignment', points: 25, desc: 'Proportional overlap across 15 domain interest areas' },
+  { label: 'Strengths & Required Skills', points: 25, desc: 'Compares your strengths against each role’s core skills' },
+  { label: 'Goal & Preferences Fit', points: 15, desc: 'Weights goal sector, priorities, work style, and entrance exam alignment' },
+  { label: 'Academic Marks Benchmark', points: 10, desc: 'Evaluates readiness against minimum catalog thresholds' },
+];
 
+const STREAMS = assessmentQuestions[1].streams;
+const EXAMS = assessmentQuestions[4].exams;
+
+export default function FeaturesSection() {
   return (
-    <section className="features-section" id="features" aria-label="Avenza Core Features">
+    <section className="features-bento-section" aria-label="Platform Architecture">
       <div className="container">
-        <SectionHeader
-          badge="INTELLIGENT ARCHITECTURE"
-          title="Engineered for Uncompromising Career Clarity"
-          subtitle="Everything you need to discover high-growth pathways, validate decisions with real market metrics, and execute with confidence."
-        />
+        <div className="section-heading-row">
+          <div>
+            <span className="eyebrow-pill">
+              <Sliders size={12} />
+              <span>Architecture &amp; Clarity</span>
+            </span>
+            <h2 className="section-heading-title">
+              Built around explainable scoring, not black-box guesses.
+            </h2>
+          </div>
+          <p className="section-heading-copy">
+            Every recommendation shows exactly why it ranked where it did—backed by transparent weights and device-private state.
+          </p>
+        </div>
 
-        <div className="bento-grid">
-          {/* ── BENTO 1: HERO FEATURE (Span 2 Columns) ── */}
+        <div className="bento-architecture-grid">
+          {/* Card 1: Wide — Transparent 100-Point Scoring Breakdown */}
           <motion.div
-            className="bento-card bento-hero-card"
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+            className="bento-panel bento-span-2"
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.05 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            whileHover={shouldReduceMotion ? {} : { y: -8, transition: { duration: 0.25 } }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.45 }}
           >
-            <div className="bento-card-header">
-              <div className="bento-icon-pill icon-cyan">
-                <Sparkles size={20} />
+            <div className="bento-panel-head">
+              <div>
+                <span className="bento-kicker">100-Point Model</span>
+                <h3>Deterministic Weighted Scoring</h3>
               </div>
-              <span className="bento-tag">FLAGSHIP ENGINE</span>
+              <span className="bento-total-badge">100 pts total</span>
             </div>
 
-            <div className="bento-hero-content-split">
-              <div className="bento-text-column">
-                <h3 className="bento-title">AI Multi-Factor Recommendation Engine</h3>
-                <p className="bento-desc">
-                  Beyond generic questionnaires. AVENZA evaluates your cognitive inclinations,
-                  technical strengths, and risk appetite against real-time industry requirements
-                  to surface your highest-conviction career choices.
-                </p>
-                <div className="bento-points">
-                  <div className="bento-point-item">
-                    <CheckCircle2 size={16} className="point-check" />
-                    <span>Cross-references 50+ specialized disciplines</span>
+            <div className="scoring-vector-list">
+              {SCORING_VECTORS.map((vec) => (
+                <div key={vec.label} className="vector-row">
+                  <div className="vector-row-head">
+                    <div>
+                      <strong>{vec.label}</strong>
+                      <p>{vec.desc}</p>
+                    </div>
+                    <span className="vector-pts">{vec.points} pts</span>
                   </div>
-                  <div className="bento-point-item">
-                    <CheckCircle2 size={16} className="point-check" />
-                    <span>Real-time salary range & market demand telemetry</span>
+                  <div className="vector-track">
+                    <div
+                      className="vector-fill"
+                      style={{ width: `${vec.points * 4}%` }}
+                    />
                   </div>
                 </div>
-                <button
-                  className="bento-inline-btn"
-                  onClick={() => navigate('/career-discovery')}
-                >
-                  <span>Explore Recommendation Flow</span>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Card 2: Comparison vs Traditional Advice */}
+          <motion.div
+            className="bento-panel"
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.45, delay: 0.08 }}
+          >
+            <span className="bento-kicker">
+              <Scale size={13} />
+              <span>Decision Quality</span>
+            </span>
+            <h3>Replacing Guesswork</h3>
+
+            <div className="contrast-stack">
+              <div className="contrast-group">
+                <span className="contrast-label-bad">Typical Career Advice</span>
+                <ul>
+                  <li>
+                    <XCircle size={15} />
+                    <span>Generic labels without skill breakdowns</span>
+                  </li>
+                  <li>
+                    <XCircle size={15} />
+                    <span>Opaque scores you cannot audit</span>
+                  </li>
+                  <li>
+                    <XCircle size={15} />
+                    <span>Mandatory sign-up gates upfront</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="contrast-group contrast-group-good">
+                <span className="contrast-label-good">AVENZA Approach</span>
+                <ul>
+                  <li>
+                    <CheckCircle2 size={15} />
+                    <span>Point-by-point factor explanations</span>
+                  </li>
+                  <li>
+                    <CheckCircle2 size={15} />
+                    <span>4-stage milestone learning roadmaps</span>
+                  </li>
+                  <li>
+                    <CheckCircle2 size={15} />
+                    <span>Instant guest exploration &amp; comparison</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Card 3: Stream & Entrance Exam Coverage */}
+          <motion.div
+            className="bento-panel"
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.45, delay: 0.12 }}
+          >
+            <span className="bento-kicker">
+              <GraduationCap size={13} />
+              <span>Academic Scope</span>
+            </span>
+            <h3>Inclusive Across Streams</h3>
+            <p className="bento-copy">
+              Whether you are in Class 10, 11, 12, or College, roadmaps adapt to your stream and entrance exam track.
+            </p>
+
+            <div className="coverage-block">
+              <span className="coverage-label">Supported Streams</span>
+              <div className="coverage-pills">
+                {STREAMS.map((stream) => (
+                  <span key={stream} className="coverage-pill">
+                    {stream}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="coverage-block">
+              <span className="coverage-label">Exam Contexts</span>
+              <div className="coverage-pills">
+                {EXAMS.map((exam) => (
+                  <span key={exam} className="coverage-pill coverage-pill-muted">
+                    {exam}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Card 4: Wide — Device-Private Workspace & Saved Shortlist */}
+          <motion.div
+            className="bento-panel bento-span-2 bento-workspace-panel"
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.45, delay: 0.16 }}
+          >
+            <div className="workspace-panel-copy">
+              <span className="bento-kicker">
+                <Lock size={13} />
+                <span>Private Workspace</span>
+              </span>
+              <h3>Save your shortlist &amp; resume anytime on this device.</h3>
+              <p className="bento-copy">
+                Auto-saved assessment progress, local demo accounts, editable academic profile preferences, and bookmarked career roadmaps powered by Redux Toolkit and LocalStorage.
+              </p>
+              <div className="workspace-panel-actions">
+                <Link to="/career-discovery" className="btn btn-primary btn-sm">
+                  <span>Launch Assessment</span>
                   <ArrowRight size={15} />
-                </button>
-              </div>
-
-              {/* Visual Interactive Preview */}
-              <div className="bento-visual-preview preview-radar">
-                <div className="preview-card-inner">
-                  <div className="preview-header">
-                    <span className="preview-label">NEURAL MATCH BREAKDOWN</span>
-                    <span className="preview-badge-match">98.4% Match</span>
-                  </div>
-
-                  <div className="preview-bars-stack">
-                    <div className="preview-bar-row">
-                      <div className="bar-labels">
-                        <span className="bar-name">Analytical & Systems Reasoning</span>
-                        <span className="bar-percent">96%</span>
-                      </div>
-                      <div className="bar-track">
-                        <div className="bar-fill cyan-fill" style={{ width: '96%' }} />
-                      </div>
-                    </div>
-
-                    <div className="preview-bar-row">
-                      <div className="bar-labels">
-                        <span className="bar-name">Technical Domain Mastery</span>
-                        <span className="bar-percent">92%</span>
-                      </div>
-                      <div className="bar-track">
-                        <div className="bar-fill purple-fill" style={{ width: '92%' }} />
-                      </div>
-                    </div>
-
-                    <div className="preview-bar-row">
-                      <div className="bar-labels">
-                        <span className="bar-name">Creative Strategy & Problem Solving</span>
-                        <span className="bar-percent">89%</span>
-                      </div>
-                      <div className="bar-track">
-                        <div className="bar-fill emerald-fill" style={{ width: '89%' }} />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="preview-recommendation-chip">
-                    <Sparkles size={14} />
-                    <span>Top Match: AI & Machine Learning Systems</span>
-                  </div>
-                </div>
+                </Link>
+                <Link to="/login" className="btn btn-secondary btn-sm">
+                  <span>Create Demo Workspace</span>
+                </Link>
               </div>
             </div>
-          </motion.div>
 
-          {/* ── BENTO 2: ACTIONABLE ROADMAP ── */}
-          <motion.div
-            className="bento-card"
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.05 }}
-            transition={{ delay: 0.1, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            whileHover={shouldReduceMotion ? {} : { y: -8, transition: { duration: 0.25 } }}
-          >
-            <div className="bento-card-header">
-              <div className="bento-icon-pill icon-purple">
-                <Map size={20} />
+            <div className="workspace-mini-ui" aria-hidden="true">
+              <div className="mini-ui-row">
+                <span>Assessment Draft</span>
+                <span className="mini-ui-status">Auto-saved</span>
               </div>
-              <span className="bento-tag">STEP-BY-STEP</span>
-            </div>
-            <h3 className="bento-title">Personalized Career Roadmaps</h3>
-            <p className="bento-desc">
-              Structured milestone progressions showing exactly what tools, concepts,
-              and certifications to master at each stage of your education.
-            </p>
-
-            {/* Visual Roadmap Steps */}
-            <div className="bento-roadmap-timeline">
-              <div className="timeline-node active-node">
-                <span className="node-number">01</span>
-                <div className="node-content">
-                  <span className="node-title">Foundations</span>
-                  <span className="node-detail">Core CS, Algorithms, Git</span>
-                </div>
+              <div className="mini-ui-row">
+                <span>Profile Sync</span>
+                <span className="mini-ui-status mini-ui-status-blue">Redux + LocalStorage</span>
               </div>
-              <div className="timeline-connector" />
-              <div className="timeline-node active-node">
-                <span className="node-number">02</span>
-                <div className="node-content">
-                  <span className="node-title">Specialization</span>
-                  <span className="node-detail">PyTorch, Transformers, RAG</span>
-                </div>
-              </div>
-              <div className="timeline-connector" />
-              <div className="timeline-node">
-                <span className="node-number">03</span>
-                <div className="node-content">
-                  <span className="node-title">Industry Capstone</span>
-                  <span className="node-detail">Production-grade deploy</span>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* ── BENTO 3: FUTURE SIMULATOR ── */}
-          <motion.div
-            className="bento-card"
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.05 }}
-            transition={{ delay: 0.15, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            whileHover={shouldReduceMotion ? {} : { y: -8, transition: { duration: 0.25 } }}
-          >
-            <div className="bento-card-header">
-              <div className="bento-icon-pill icon-emerald">
-                <TrendingUp size={20} />
-              </div>
-              <span className="bento-tag">PREDICTIVE</span>
-            </div>
-            <h3 className="bento-title">5-Year Trajectory Simulator</h3>
-            <p className="bento-desc">
-              Simulate your growth trajectory before committing. Contrast compensation
-              escalations, market liquidity, and work-life balance over a 5-year timeline.
-            </p>
-
-            {/* Visual Trajectory Graph */}
-            <div className="bento-trajectory-preview">
-              <div className="trajectory-milestones">
-                <div className="trajectory-step">
-                  <span className="traj-year">Entry</span>
-                  <span className="traj-salary">₹9 LPA</span>
-                  <div className="traj-bar" style={{ height: '35%' }} />
-                </div>
-                <div className="trajectory-step">
-                  <span className="traj-year">Year 3</span>
-                  <span className="traj-salary">₹18 LPA</span>
-                  <div className="traj-bar" style={{ height: '65%' }} />
-                </div>
-                <div className="trajectory-step highlight-step">
-                  <span className="traj-year">Year 5</span>
-                  <span className="traj-salary">₹34 LPA</span>
-                  <div className="traj-bar traj-bar-highlight" style={{ height: '100%' }} />
-                </div>
-              </div>
-              <div className="trajectory-caption">
-                <TrendingUp size={13} className="text-emerald-400" />
-                <span>3.7x Projected 5-Year Compensation Multiplier</span>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* ── BENTO 4: COLLEGE & SCHOLARSHIP FINDER ── */}
-          <motion.div
-            className="bento-card"
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.05 }}
-            transition={{ delay: 0.2, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            whileHover={shouldReduceMotion ? {} : { y: -8, transition: { duration: 0.25 } }}
-          >
-            <div className="bento-card-header">
-              <div className="bento-icon-pill icon-blue">
-                <GraduationCap size={20} />
-              </div>
-              <span className="bento-tag">ACADEMIC ROI</span>
-            </div>
-            <h3 className="bento-title">College & Scholarship Navigator</h3>
-            <p className="bento-desc">
-              Connect target careers directly to accredited institutions, high-ROI
-              programs, and verified scholarships that ease your academic journey.
-            </p>
-
-            <div className="bento-college-pills">
-              <div className="college-pill-item">
-                <span className="pill-dot" />
-                <span>Top Tier Institutes & Universities</span>
-              </div>
-              <div className="college-pill-item">
-                <span className="pill-dot" />
-                <span>Merit-Based Scholarships</span>
-              </div>
-              <div className="college-pill-item">
-                <span className="pill-dot" />
-                <span>Direct Placement Data</span>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* ── BENTO 5: PLAN B ADAPTIVE GENERATOR ── */}
-          <motion.div
-            className="bento-card"
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.05 }}
-            transition={{ delay: 0.25, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            whileHover={shouldReduceMotion ? {} : { y: -8, transition: { duration: 0.25 } }}
-          >
-            <div className="bento-card-header">
-              <div className="bento-icon-pill icon-violet">
-                <ShieldCheck size={20} />
-              </div>
-              <span className="bento-tag">RESILIENCE</span>
-            </div>
-            <h3 className="bento-title">Adaptive Plan B Generator</h3>
-            <p className="bento-desc">
-              Career paths aren't linear. AVENZA maps adjacent domains sharing high skill
-              overlap, ensuring you always hold a strategic, high-value alternative.
-            </p>
-
-            <div className="bento-planb-preview">
-              <div className="planb-switch-row">
-                <div className="planb-primary">
-                  <span className="planb-tag">Primary</span>
-                  <span className="planb-role">Software Engineer</span>
-                </div>
-                <div className="planb-icon-swap">
-                  <GitBranch size={16} />
-                </div>
-                <div className="planb-fallback">
-                  <span className="planb-tag fallback-tag">Plan B</span>
-                  <span className="planb-role">DevOps Architect</span>
-                </div>
-              </div>
-              <div className="planb-overlap-bar">
-                <span>92% Skill Compatibility Transfer</span>
+              <div className="mini-ui-row">
+                <span>Guest Migration</span>
+                <span className="mini-ui-status">Preserved on sign up</span>
               </div>
             </div>
           </motion.div>
         </div>
       </div>
     </section>
-  )
+  );
 }
-
-export default FeaturesSection

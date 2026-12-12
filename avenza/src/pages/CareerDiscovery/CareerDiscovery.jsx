@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { Compass } from 'lucide-react';
 import FormStep from '../../components/career/FormStep';
 import AboutYouStep from '../../components/career/AboutYouStep';
 import AcademicBgStep from '../../components/career/AcademicBgStep';
@@ -8,28 +9,18 @@ import InterestsStepNew from '../../components/career/InterestsStepNew';
 import StrengthsStep from '../../components/career/StrengthsStep';
 import GoalsStepNew from '../../components/career/GoalsStepNew';
 import ProfileSummary from '../../components/career/ProfileSummary';
-import LoadingScreen from '../../components/ui/LoadingScreen';
 import useCareerAssessment from '../../hooks/useCareerAssessment';
 import useDocumentTitle from '../../hooks/useDocumentTitle';
-import { useCareerContext } from '../../context/CareerContext';
+import { buildAssessmentProfile, isAssessmentComplete } from '../../services/assessmentService';
+import { useDispatch } from 'react-redux';
+import { assessmentCompleted } from '../../store/appSlice';
 import './CareerDiscovery.css';
-import './CareerDiscoveryEnhanced.css';
 
-// CareerDiscovery
-// ---------------
-// Host page for the multi-step career assessment. All form state lives
-// in the useCareerAssessment custom hook (demonstrating local vs global state)
-// and is passed to the step components through props.
-//
-// On the final step the user clicks "Find My Career Matches":
-//   1. validates the completed profile
-//   2. saves it to CareerContext + localStorage (single source of truth)
-//   3. shows a short analyzing transition (with cleanup)
-//   4. navigates to /career/results
 const CareerDiscovery = () => {
   useDocumentTitle('Career Discovery | Avenza');
   const navigate = useNavigate();
-  const { saveProfile, profile: existingProfile } = useCareerContext();
+  const dispatch = useDispatch();
+  const reduceMotion = useReducedMotion();
 
   const {
     currentStep,
@@ -40,64 +31,31 @@ const CareerDiscovery = () => {
     selectOption,
     canContinue,
     goNext,
-    goBack
+    goBack,
   } = useCareerAssessment();
 
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const timerRef = useRef(null);
-
-  // Clean up any pending navigation timer on unmount
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
-
-  // useRef to scroll the step container into view when the step changes.
   const stepTopRef = useRef(null);
+  const previousStep = useRef(currentStep);
 
-  // useEffect: smooth-scroll to the top of the new step.
   useEffect(() => {
-    stepTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [currentStep]);
+    if (previousStep.current !== currentStep) {
+      previousStep.current = currentStep;
+      stepTopRef.current?.scrollIntoView({
+        behavior: reduceMotion ? 'instant' : 'smooth',
+        block: 'start',
+      });
+      stepTopRef.current?.focus({ preventScroll: true });
+    }
+  }, [currentStep, reduceMotion]);
 
-  // useCallback: stable handler so ProfileSummary is not re-rendered unnecessarily
-  const handleSubmit = useCallback(() => {
-    if (isAnalyzing) return; // Prevent duplicate concurrent submissions
-
-    // 1. Validate the completed profile
-    const hasInterests = (formData.interests || []).length > 0;
-    const hasSkills = (formData.skills || []).length > 0;
-    const requiredFields = ['name', 'class', 'stream', 'careerGoal', 'entranceExam'];
-    const isComplete =
-      requiredFields.every((field) => Boolean(formData[field])) &&
-      hasInterests &&
-      hasSkills;
-
-    if (!isComplete) return;
-
-    // 2. Persist to global CareerContext (which syncs to localStorage 'avenza_profile')
-    const merged = {
-      ...(existingProfile || {}),
-      ...formData,
-      email: existingProfile?.email || formData.email || ''
-    };
-    saveProfile(merged);
-
-    // 3. Short analyzing transition
-    setIsAnalyzing(true);
-
-    // 4. Navigate to dedicated recommendations route
-    timerRef.current = setTimeout(() => {
-      navigate('/career/results');
-    }, 1800);
-  }, [isAnalyzing, formData, existingProfile, saveProfile, navigate]);
+  const handleSubmit = () => {
+    if (currentStep !== totalSteps || !isAssessmentComplete(formData)) return;
+    dispatch(assessmentCompleted(buildAssessmentProfile(formData)));
+    navigate('/career-recommendations');
+  };
 
   const renderStep = () => {
     switch (currentStep) {
-      // Each step receives the shared state + handlers as props.
       case 1:
         return <AboutYouStep formData={formData} updateForm={updateForm} selectOption={selectOption} />;
       case 2:
@@ -116,46 +74,46 @@ const CareerDiscovery = () => {
   };
 
   return (
-    <div className="career-rec-page">
-      <div className="container-narrow" ref={stepTopRef}>
-        {/* Conditional rendering: form / loading states */}
-        {!isAnalyzing && (
-          <>
+    <div className="career-rec-page page-backdrop">
+      <div className="page-grid-overlay" aria-hidden="true" />
+
+      <div className="container-narrow discovery-shell" ref={stepTopRef} tabIndex={-1}>
+        <motion.header
+          className="discovery-header"
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+        >
+          <span className="eyebrow-pill">
+            <Compass size={13} />
+            <span>Guided Assessment · Auto-Saved Locally</span>
+          </span>
+          <h1>Career Discovery</h1>
+          <p>
+            Answer six focused steps about your education, interests, strengths, and career direction.
+          </p>
+        </motion.header>
+
+        <FormStep
+          step={currentStep}
+          totalSteps={totalSteps}
+          onNext={goNext}
+          onBack={goBack}
+          canGoBack={currentStep > 1}
+          canContinue={canContinue}
+        >
+          <AnimatePresence mode="wait">
             <motion.div
-              className="discovery-header"
-              initial={{ opacity: 0, y: -20 }}
+              key={currentStep}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             >
-              <h1>Career Discovery</h1>
-              <p>Let's understand you better and find the career paths that fit you.</p>
+              {renderStep()}
             </motion.div>
-
-            <FormStep
-              step={currentStep}
-              totalSteps={totalSteps}
-              onNext={goNext}
-              onBack={goBack}
-              canGoBack={currentStep > 1}
-              canContinue={canContinue}
-            >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentStep}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -14 }}
-                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  {renderStep()}
-                </motion.div>
-              </AnimatePresence>
-            </FormStep>
-          </>
-        )}
-
-
-        {isAnalyzing && <LoadingScreen />}
+          </AnimatePresence>
+        </FormStep>
       </div>
     </div>
   );

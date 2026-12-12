@@ -1,62 +1,37 @@
-import { useState, useCallback } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Navigate, useLocation, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   LogIn,
   UserPlus,
-  Sparkles,
   User,
   Mail,
   Lock,
   Eye,
   EyeOff,
   AlertCircle,
-  CheckCircle2,
   Loader2,
   ShieldCheck,
-  Compass,
   ArrowLeft,
-  Check
+  ArrowRight,
+  Check,
+  Sparkles,
+  Brain,
 } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
-import { useCareerContext } from '../../context/CareerContext';
+import { useDispatch, useSelector } from 'react-redux';
+import { EMAIL_RE } from '../../services/accountService';
+import { authenticate, selectUser } from '../../store/appSlice';
+import { getCareerBySlug } from '../../services/careerService';
 import Button from '../../components/ui/Button';
+import BrandMark from '../../components/ui/BrandMark';
 import useDocumentTitle from '../../hooks/useDocumentTitle';
 import './Login.css';
 
-// Helpers
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function simpleHash(str) {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) {
-    h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
-  }
-  return h.toString(36);
-}
-
-function getUsers() {
-  try {
-    return JSON.parse(localStorage.getItem('avenza_users') || '[]');
-  } catch {
-    return [];
-  }
-}
-
-function saveUsers(users) {
-  try {
-    localStorage.setItem('avenza_users', JSON.stringify(users));
-  } catch {
-    /* ignore */
-  }
-}
-
-// Field validation rules defined at module scope
 const validateField = (field, value, mode) => {
   let error = '';
   if (field === 'name' && mode === 'register') {
     if (!value.trim()) {
-      error = 'Full name is required.';
+      error = 'Display name is required.';
     } else if (value.trim().length < 2) {
       error = 'Name must be at least 2 characters.';
     }
@@ -77,27 +52,40 @@ const validateField = (field, value, mode) => {
   return error;
 };
 
-const Login = () => {
+const WORKSPACE_BENEFITS = [
+  'Syncs guest assessment answers & saved careers automatically',
+  'Edit academic marks, stream, and strengths anytime',
+  'Track bookmarked career roadmaps across sessions',
+];
+
+export default function Login() {
   useDocumentTitle('Sign In / Register | Avenza');
 
-  const { login } = useAuth();
-  const { profile, saveProfile } = useCareerContext();
-  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const user = useSelector(selectUser);
   const location = useLocation();
+  const showcaseCareer = getCareerBySlug('ai-engineer');
 
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
+  const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  // Field-specific validation errors & form-level messages
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
-  const [formSuccess, setFormSuccess] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const from = location.state?.from?.pathname || '/dashboard';
+  const pendingRequest = useRef(null);
+  useEffect(() => () => pendingRequest.current?.abort(), []);
+
+  const destination = location.state?.from;
+  const from =
+    destination?.pathname?.toLowerCase().split('/')[1] === 'dashboard'
+      ? { pathname: destination.pathname, search: destination.search, hash: destination.hash }
+      : '/dashboard';
+
+  if (user) return <Navigate to={from} replace />;
 
   const handleBlur = (field) => {
     const value = field === 'name' ? name : field === 'email' ? email : password;
@@ -105,12 +93,11 @@ const Login = () => {
     setFieldErrors((prev) => ({ ...prev, [field]: error }));
   };
 
-  const handleSubmit = useCallback(async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setFormError('');
-    setFormSuccess('');
+    if (pendingRequest.current) return;
 
-    // Validate all relevant fields
     const errors = {};
     if (mode === 'register') {
       const nameErr = validateField('name', name, mode);
@@ -123,182 +110,120 @@ const Login = () => {
     if (passErr) errors.password = passErr;
 
     setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) {
-      return;
-    }
+    if (Object.keys(errors).length > 0) return;
 
+    const request = new AbortController();
+    pendingRequest.current = request;
     setIsSubmitting(true);
-
-    // Simulate async authentication request
     try {
-      await new Promise((resolve) => setTimeout(resolve, 600));
-
-      const users = getUsers();
-      const trimEmail = email.trim().toLowerCase();
-      const passwordHash = simpleHash(password);
-      const existing = users.find((u) => u.email === trimEmail);
-
-      if (mode === 'login') {
-        if (!existing) {
-          setFormError('No account found with this email. Please check your spelling or switch to Create Account.');
-          setIsSubmitting(false);
-          return;
-        }
-        if (existing.passwordHash !== passwordHash) {
-          setFormError('Incorrect password. Please verify your credentials and try again.');
-          setIsSubmitting(false);
-          return;
-        }
-
-        // Login success
-        login({ name: existing.name, email: existing.email });
-        if (profile) {
-          saveProfile({ name: existing.name, email: existing.email });
-        }
-        setFormSuccess(`Welcome back, ${existing.name}! Redirecting to ${from === '/dashboard' ? 'your dashboard' : from}...`);
-
-        setTimeout(() => {
-          navigate(from, { replace: true });
-        }, 800);
-      } else {
-        // Mode === 'register'
-        if (existing) {
-          setFormError('An account with this email already exists. Please switch to Sign In.');
-          setIsSubmitting(false);
-          return;
-        }
-
-        const newUser = {
-          name: name.trim(),
-          email: trimEmail,
-          passwordHash,
-          createdAt: Date.now()
-        };
-        saveUsers([...users, newUser]);
-
-        login({ name: newUser.name, email: newUser.email });
-        saveProfile({ name: newUser.name, email: newUser.email });
-        setFormSuccess(`Account created successfully! Welcome, ${newUser.name}. Redirecting...`);
-
-        setTimeout(() => {
-          navigate(from, { replace: true });
-        }, 800);
-      }
-    } catch {
-      setFormError('An unexpected authentication error occurred. Please try again.');
-      setIsSubmitting(false);
+      await dispatch(authenticate({ mode, name, email, password, signal: request.signal }));
+    } catch (error) {
+      if (!request.signal.aborted) setFormError(error.message);
+    } finally {
+      pendingRequest.current = null;
+      if (!request.signal.aborted) setIsSubmitting(false);
     }
-  }, [mode, name, email, password, login, profile, saveProfile, navigate, from]);
+  };
 
   return (
-    <div className="login-page">
-      {/* Ambient background glows */}
-      <div className="login-bg-glow glow-top" aria-hidden="true" />
-      <div className="login-bg-glow glow-bottom" aria-hidden="true" />
-      <div className="login-bg-grid" aria-hidden="true" />
+    <div className="login-page page-backdrop">
+      <div className="page-grid-overlay" aria-hidden="true" />
+      <div className="login-glow login-glow-left" aria-hidden="true" />
+      <div className="login-glow login-glow-right" aria-hidden="true" />
 
-      <div className="login-container">
-        {/* Left Column: Visual Showcase & Brand Highlights */}
-        <motion.div
-          className="login-showcase"
-          initial={{ opacity: 0, x: -30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <div className="showcase-badge">
-            <Sparkles size={14} className="badge-sparkle" />
-            <span>Intelligent Career Navigation</span>
-          </div>
+      <div className="container login-container">
+        {/* Left: Product Workspace Showcase */}
+        <aside className="login-showcase">
+          <span className="eyebrow-pill">
+            <Sparkles size={13} />
+            <span>Personal Workspace</span>
+          </span>
 
           <h2 className="showcase-title">
-            Unlock data-driven clarity for your professional trajectory.
+            Keep your career discovery <span className="text-gradient">organized in one place.</span>
           </h2>
+
           <p className="showcase-desc">
-            AVENZA connects academic foundations with verified market demand across 30+ cutting-edge engineering, data, design, and management disciplines.
+            Sign in or create a local demo workspace to persist your assessment profile, revisit match breakdowns, and manage your saved career shortlist.
           </p>
 
-          {/* 3D-inspired preview card */}
-          <div className="showcase-card">
+          <div className="showcase-card surface-card">
             <div className="showcase-card-header">
               <div className="showcase-card-icon">
-                <Compass size={18} />
+                <Brain size={20} />
               </div>
               <div className="showcase-card-title-group">
-                <span className="showcase-card-label">Recommended Match</span>
-                <span className="showcase-card-career">Artificial Intelligence Engineer</span>
+                <span className="showcase-card-label">Sample Catalog Preview</span>
+                <span className="showcase-card-career">{showcaseCareer.title}</span>
               </div>
-              <span className="showcase-live-pill">98% Fit</span>
-            </div>
-
-            <div className="showcase-score-bar-track">
-              <div className="showcase-score-bar-fill" style={{ width: '98%' }} />
+              <span className="showcase-live-pill">{showcaseCareer.growth} Growth</span>
             </div>
 
             <div className="showcase-metrics-row">
               <div className="showcase-metric">
-                <span className="metric-num">₹14 - 35 LPA</span>
-                <span className="metric-tag">Comp Range</span>
+                <span className="metric-num">{showcaseCareer.salary}</span>
+                <span className="metric-tag">Sample range</span>
               </div>
               <div className="showcase-metric">
-                <span className="metric-num">+32%</span>
-                <span className="metric-tag">Growth</span>
+                <span className="metric-num">{showcaseCareer.recommendedStreams.join(', ')}</span>
+                <span className="metric-tag">Stream fit</span>
               </div>
               <div className="showcase-metric">
-                <span className="metric-num">Tier 1</span>
-                <span className="metric-tag">Industry Tier</span>
+                <span className="metric-num">{showcaseCareer.roadmap.length} Stages</span>
+                <span className="metric-tag">Roadmap</span>
               </div>
             </div>
           </div>
 
-          {/* Value propositions */}
           <ul className="showcase-features">
-            <li>
-              <div className="feature-check"><Check size={14} /></div>
-              <span>Multi-variable skill and interest compatibility engine</span>
-            </li>
-            <li>
-              <div className="feature-check"><Check size={14} /></div>
-              <span>Actionable learning roadmaps with curated milestones</span>
-            </li>
-            <li>
-              <div className="feature-check"><Check size={14} /></div>
-              <span>Encrypted local session with complete profile privacy</span>
-            </li>
+            {WORKSPACE_BENEFITS.map((benefit) => (
+              <li key={benefit}>
+                <span className="feature-check">
+                  <Check size={13} strokeWidth={3} />
+                </span>
+                <span>{benefit}</span>
+              </li>
+            ))}
           </ul>
-        </motion.div>
 
-        {/* Right Column: Glassmorphic Auth Form */}
+          <div className="showcase-guest-row">
+            <Link to="/career-discovery" className="guest-continue-link">
+              <span>Or continue as a guest without an account</span>
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+        </aside>
+
+        {/* Right: Auth Card */}
         <motion.div
-          className="login-card"
-          initial={{ opacity: 0, y: 24 }}
+          className="login-card surface-card"
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         >
           <div className="login-brand">
             <div className="login-icon-wrap">
-              <Sparkles size={24} className="login-logo" />
+              <BrandMark size={24} />
             </div>
             <h1 className="login-title">
-              {mode === 'login' ? 'Welcome Back' : 'Create an Account'}
+              {mode === 'login' ? 'Welcome back' : 'Create demo account'}
             </h1>
             <p className="login-subtitle">
               {mode === 'login'
                 ? 'Sign in to access your assessment results, saved careers, and profile.'
-                : 'Sign up to discover careers, track your journey, and build your future.'}
+                : 'Create a local workspace to track your assessment and saved career roadmaps.'}
             </p>
           </div>
 
-          {/* Tab switcher */}
-          <div className="login-tabs" role="tablist" aria-label="Authentication mode">
+          <div className="login-tabs" role="group" aria-label="Authentication mode">
             <button
               type="button"
-              role="tab"
-              aria-selected={mode === 'login'}
+              disabled={isSubmitting}
+              aria-pressed={mode === 'login'}
               className={`login-tab-btn ${mode === 'login' ? 'active' : ''}`}
               onClick={() => {
                 setMode('login');
                 setFormError('');
-                setFormSuccess('');
                 setFieldErrors({});
               }}
             >
@@ -307,13 +232,12 @@ const Login = () => {
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={mode === 'register'}
+              disabled={isSubmitting}
+              aria-pressed={mode === 'register'}
               className={`login-tab-btn ${mode === 'register' ? 'active' : ''}`}
               onClick={() => {
                 setMode('register');
                 setFormError('');
-                setFormSuccess('');
                 setFieldErrors({});
               }}
             >
@@ -322,7 +246,6 @@ const Login = () => {
             </button>
           </div>
 
-          {/* Form-level alerts */}
           {formError && (
             <motion.div
               className="login-error"
@@ -335,40 +258,26 @@ const Login = () => {
             </motion.div>
           )}
 
-          {formSuccess && (
-            <motion.div
-              className="login-success"
-              role="status"
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              <CheckCircle2 size={16} className="success-icon" />
-              <span>{formSuccess}</span>
-            </motion.div>
-          )}
-
-          {/* Controlled form */}
           <form className="login-form" onSubmit={handleSubmit} noValidate>
             {mode === 'register' && (
               <div className="login-field">
                 <label htmlFor="login-name" className="field-label">
-                  Full Name <span className="field-required">*</span>
+                  Display Name <span className="field-required">*</span>
                 </label>
                 <div className={`field-input ${fieldErrors.name ? 'has-error' : ''}`}>
-                  <User size={18} className="field-icon" />
+                  <User size={17} className="field-icon" aria-hidden="true" />
                   <input
                     id="login-name"
                     type="text"
-                    placeholder="e.g. Aarav Sharma"
+                    placeholder="e.g. Aarav"
                     value={name}
                     onChange={(e) => {
                       setName(e.target.value);
-                      if (fieldErrors.name) {
-                        setFieldErrors((prev) => ({ ...prev, name: '' }));
-                      }
+                      if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: '' }));
                     }}
                     onBlur={() => handleBlur('name')}
-                    autoComplete="name"
+                    autoComplete="nickname"
+                    maxLength={60}
                     aria-invalid={Boolean(fieldErrors.name)}
                     aria-describedby={fieldErrors.name ? 'name-error' : undefined}
                   />
@@ -384,10 +293,10 @@ const Login = () => {
 
             <div className="login-field">
               <label htmlFor="login-email" className="field-label">
-                Email Address <span className="field-required">*</span>
+                Demo Email <span className="field-required">*</span>
               </label>
               <div className={`field-input ${fieldErrors.email ? 'has-error' : ''}`}>
-                <Mail size={18} className="field-icon" />
+                <Mail size={17} className="field-icon" aria-hidden="true" />
                 <input
                   id="login-email"
                   type="email"
@@ -395,9 +304,7 @@ const Login = () => {
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
-                    if (fieldErrors.email) {
-                      setFieldErrors((prev) => ({ ...prev, email: '' }));
-                    }
+                    if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: '' }));
                   }}
                   onBlur={() => handleBlur('email')}
                   autoComplete="email"
@@ -418,12 +325,10 @@ const Login = () => {
                 <label htmlFor="login-password" className="field-label">
                   Password <span className="field-required">*</span>
                 </label>
-                {mode === 'login' && (
-                  <span className="field-hint">6+ characters required</span>
-                )}
+                <span className="field-hint">6+ characters</span>
               </div>
               <div className={`field-input password-field ${fieldErrors.password ? 'has-error' : ''}`}>
-                <Lock size={18} className="field-icon" />
+                <Lock size={17} className="field-icon" aria-hidden="true" />
                 <input
                   id="login-password"
                   type={showPassword ? 'text' : 'password'}
@@ -431,9 +336,7 @@ const Login = () => {
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
-                    if (fieldErrors.password) {
-                      setFieldErrors((prev) => ({ ...prev, password: '' }));
-                    }
+                    if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: '' }));
                   }}
                   onBlur={() => handleBlur('password')}
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
@@ -445,9 +348,8 @@ const Login = () => {
                   className="field-toggle"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  tabIndex={0}
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
               {fieldErrors.password && (
@@ -474,10 +376,9 @@ const Login = () => {
             </Button>
           </form>
 
-          {/* Security & evaluation note */}
           <div className="login-security-tag">
-            <ShieldCheck size={14} className="security-icon" />
-            <span>Local-first encrypted session &bull; Evaluation II Demo</span>
+            <ShieldCheck size={15} className="security-icon" />
+            <span>Browser-only demo. Use a fictional email and a password used only here.</span>
           </div>
 
           <Link to="/" className="login-link-back">
@@ -488,6 +389,4 @@ const Login = () => {
       </div>
     </div>
   );
-};
-
-export default Login;
+}

@@ -4,10 +4,10 @@ import './ui.css';
 /**
  * FormField Component
  * -------------------
- * Reusable, accessible form control with integrated:
+ * Reusable, accessible form control with:
  * - Proper label-input binding via htmlFor and id
  * - Accessible error notification via role="alert" and aria-invalid
- * - Icon prefix support
+ * - Leading icon and optional trailing element support
  * - Field-specific error and helper message presentation
  */
 export default function FormField({
@@ -21,6 +21,7 @@ export default function FormField({
   error = '',
   helperText = '',
   icon: Icon,
+  trailing = null,
   className = '',
   children,
   ...rest
@@ -30,7 +31,7 @@ export default function FormField({
   const hintId = `${id}-hint`;
 
   return (
-    <div className={`form-field-group ${className}`}>
+    <div className={`form-field-group ${className}`.trim()}>
       <div className="form-field-header">
         <label htmlFor={id} className="form-field-label">
           {label}
@@ -39,7 +40,7 @@ export default function FormField({
       </div>
 
       <div className="form-field-input-wrapper">
-        {Icon && <Icon size={18} className="form-field-icon" />}
+        {Icon && <Icon size={17} className="form-field-icon" aria-hidden="true" />}
 
         {type === 'textarea' ? (
           <textarea
@@ -77,10 +78,12 @@ export default function FormField({
             required={required}
             aria-invalid={hasError}
             aria-describedby={hasError ? errorId : helperText ? hintId : undefined}
-            className={`form-field-input ${Icon ? 'has-icon' : ''} ${hasError ? 'has-error' : ''}`}
+            className={`form-field-input ${Icon ? 'has-icon' : ''} ${trailing ? 'has-trailing' : ''} ${hasError ? 'has-error' : ''}`}
             {...rest}
           />
         )}
+
+        {trailing}
       </div>
 
       {hasError && (

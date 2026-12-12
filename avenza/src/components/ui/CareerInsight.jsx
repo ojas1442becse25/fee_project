@@ -1,154 +1,90 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Sparkles, RefreshCw, AlertCircle } from 'lucide-react';
+import { fetchCareerInsight } from '../../services/insightService';
 
-/**
- * Fallback quotes if external API is unreachable or offline
- */
 const FALLBACK_QUOTES = [
   {
-    quote: "The future depends on what you do today.",
-    author: "Mahatma Gandhi"
+    quote: 'The future depends on what you do today.',
+    author: 'Mahatma Gandhi',
   },
   {
-    quote: "Choose a job you love, and you will never have to work a day in your life.",
-    author: "Confucius"
+    quote: 'Choose a job you love, and you will never have to work a day in your life.',
+    author: 'Confucius',
   },
   {
     quote: "Opportunities don't happen. You create them.",
-    author: "Chris Grosser"
+    author: 'Chris Grosser',
   },
   {
-    quote: "The only way to do great work is to love what you do.",
-    author: "Steve Jobs"
-  }
+    quote: 'The only way to do great work is to love what you do.',
+    author: 'Steve Jobs',
+  },
 ];
 
-/**
- * CareerInsight Component
- * -----------------------
- * Demonstrates key JavaScript & React syllabus requirements:
- * 1. Fetch API - standard web API for making HTTP requests
- * 2. Promises & async/await - handling asynchronous operations cleanly
- * 3. useEffect hook with cleanup - lifecycle management and AbortController
- * 4. Loading state - tracking request progress and preventing duplicate clicks
- * 5. Error handling - try/catch/finally block for network or parsing errors
- * 6. Conditional rendering - loading spinner, error message with retry, and quote data
- */
 export default function CareerInsight() {
+  const [request, setRequest] = useState(0);
   const [insight, setInsight] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const activeControllerRef = useRef(null);
+  const [error, setError] = useState('');
 
-  // useEffect runs on mount: declares async data fetcher inside effect with AbortController
   useEffect(() => {
-    let ignore = false;
     const controller = new AbortController();
-    activeControllerRef.current = controller;
 
-    async function loadInitialInsight() {
+    async function loadInsight() {
       try {
-        const response = await fetch('https://dummyjson.com/quotes/random', {
-          signal: controller.signal
-        });
-
-        if (!response.ok) {
-          throw new Error(`HTTP error! Status: ${response.status}`);
+        const result = await fetchCareerInsight(controller.signal);
+        if (!controller.signal.aborted) {
+          setInsight(result ?? FALLBACK_QUOTES[request % FALLBACK_QUOTES.length]);
+          setError(result ? '' : 'No live quote was returned. Showing an offline quote.');
         }
-
-        const data = await response.json();
-        if (!ignore) {
-          setInsight({
-            quote: data.quote,
-            author: data.author
-          });
-          setError(null);
-        }
-      } catch (err) {
-        if (err.name === 'AbortError') return;
-
-        console.warn('Initial quote fetch failed, using fallback quote:', err);
-        if (!ignore) {
-          const randomFallback = FALLBACK_QUOTES[Math.floor(Math.random() * FALLBACK_QUOTES.length)];
-          setInsight(randomFallback);
-          setError('Live quote network request failed, loaded offline inspiration.');
+      } catch {
+        if (!controller.signal.aborted) {
+          setInsight(FALLBACK_QUOTES[request % FALLBACK_QUOTES.length]);
+          setError('Live quotes are unavailable. Showing an offline quote.');
         }
       } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
+        if (!controller.signal.aborted) setLoading(false);
       }
     }
 
-    loadInitialInsight();
+    loadInsight();
+    return () => controller.abort();
+  }, [request]);
 
-    return () => {
-      ignore = true;
-      controller.abort();
-    };
-  }, []);
-
-  // Safe manual refresh handler triggered by user action
-  const handleRefresh = useCallback(async () => {
-    if (loading) return; // Prevent duplicate concurrent requests
-
+  const handleRefresh = () => {
+    if (loading) return;
     setLoading(true);
-    setError(null);
-
-    if (activeControllerRef.current) {
-      activeControllerRef.current.abort();
-    }
-    const controller = new AbortController();
-    activeControllerRef.current = controller;
-
-    try {
-      const response = await fetch('https://dummyjson.com/quotes/random', {
-        signal: controller.signal
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      const data = await response.json();
-      setInsight({
-        quote: data.quote,
-        author: data.author
-      });
-      setError(null);
-    } catch (err) {
-      if (err.name === 'AbortError') return;
-
-      console.warn('Refresh quote fetch failed, using fallback quote:', err);
-      const randomFallback = FALLBACK_QUOTES[Math.floor(Math.random() * FALLBACK_QUOTES.length)];
-      setInsight(randomFallback);
-      setError('Live quote refresh failed, loaded offline inspiration.');
-    } finally {
-      setLoading(false);
-    }
-  }, [loading]);
+    setError('');
+    setRequest((previous) => previous + 1);
+  };
 
   return (
-    <div className="career-insight-card">
+    <section className="career-insight-card surface-card" aria-label="Daily Career Inspiration">
       <div className="career-insight-header">
         <div className="career-insight-title-group">
-          <Sparkles size={18} className="career-insight-icon" />
-          <h3 className="career-insight-title">Daily Career Inspiration</h3>
+          <span className="insight-icon-badge">
+            <Sparkles size={15} />
+          </span>
+          <div>
+            <span className="pane-tag">Daily Signal</span>
+            <h3 className="career-insight-title">Career Inspiration</h3>
+          </div>
         </div>
+
         <button
           className="career-insight-refresh"
+          type="button"
           onClick={handleRefresh}
           disabled={loading}
           title="Get new insight"
           aria-label="Refresh insight"
         >
-          <RefreshCw size={15} className={loading ? 'spinning' : ''} />
+          <RefreshCw size={14} className={loading ? 'spinning' : ''} />
           <span>{loading ? 'Fetching...' : 'New Quote'}</span>
         </button>
       </div>
 
-      {/* Conditional Rendering based on state */}
-      <div className="career-insight-content">
+      <div className="career-insight-content" aria-live="polite" aria-busy={loading}>
         {loading && (
           <div className="career-insight-loading">
             <div className="insight-spinner" />
@@ -157,10 +93,15 @@ export default function CareerInsight() {
         )}
 
         {!loading && error && (
-          <div className="career-insight-error" style={{ marginBottom: '0.75rem' }}>
-            <AlertCircle size={16} className="error-icon" />
+          <div className="career-insight-error">
+            <AlertCircle size={15} className="error-icon" />
             <span>{error}</span>
-            <button className="insight-retry-btn" onClick={handleRefresh} disabled={loading}>
+            <button
+              className="insight-retry-btn"
+              type="button"
+              onClick={handleRefresh}
+              disabled={loading}
+            >
               Retry Live
             </button>
           </div>
@@ -175,6 +116,6 @@ export default function CareerInsight() {
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }

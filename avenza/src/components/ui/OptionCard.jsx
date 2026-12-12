@@ -1,17 +1,5 @@
 import { motion } from 'framer-motion';
-
-// OptionCard
-// ----------
-// A reusable, selectable choice card used by every question step
-// (education levels, streams, interests, strengths, priorities...).
-//
-// Props make it reusable across many different grids:
-//  - label        text shown on the card
-//  - description  optional small helper text
-//  - icon         optional lucide icon
-//  - selected     bool -> drives the .selected class (conditional rendering)
-//  - onSelect     callback fired when the card is clicked
-//  - variant      which visual style to use (maps to existing CSS classes)
+import { Check } from 'lucide-react';
 
 const STYLE_MAPS = {
   selection: {
@@ -21,7 +9,6 @@ const STYLE_MAPS = {
     label: null,
     desc: null,
     indicator: null,
-    animateIn: false
   },
   compact: {
     card: 'goal-card-compact',
@@ -30,7 +17,6 @@ const STYLE_MAPS = {
     label: null,
     desc: null,
     indicator: null,
-    animateIn: false
   },
   workPref: {
     card: 'work-pref-card',
@@ -39,7 +25,6 @@ const STYLE_MAPS = {
     label: 'work-pref-label',
     desc: 'work-pref-desc',
     indicator: 'check-mark',
-    animateIn: false
   },
   interest: {
     card: 'interest-card-pro',
@@ -48,7 +33,6 @@ const STYLE_MAPS = {
     label: 'interest-label-pro',
     desc: 'interest-desc',
     indicator: 'selected-indicator',
-    animateIn: true
   },
   strength: {
     card: 'strength-card-pro',
@@ -57,7 +41,6 @@ const STYLE_MAPS = {
     label: 'strength-label-pro',
     desc: 'strength-desc',
     indicator: 'selected-indicator-small',
-    animateIn: true
   },
   priority: {
     card: 'priority-card-pro',
@@ -66,8 +49,7 @@ const STYLE_MAPS = {
     label: 'priority-label-pro',
     desc: 'priority-desc',
     indicator: 'selected-indicator-small',
-    animateIn: true
-  }
+  },
 };
 
 const OptionCard = ({
@@ -76,25 +58,23 @@ const OptionCard = ({
   icon: Icon,
   selected = false,
   onSelect,
-  variant = 'compact'
+  variant = 'compact',
 }) => {
   const style = STYLE_MAPS[variant] || STYLE_MAPS.compact;
   const className = `${style.card} ${selected ? 'selected' : ''}`.trim();
 
-  // Simple text-only options (education levels, streams, goals, exams).
   if (!style.label) {
-    const content = (
-      <button type="button" className={className} onClick={onSelect} aria-pressed={selected}>
-        {label}
-      </button>
-    );
-    // 'selection' cards animate on hover; 'compact' ones do not.
-    return style.card === 'selection-card' ? (
-      <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-        {content}
-      </motion.div>
-    ) : (
-      content
+    return (
+      <motion.button
+        type="button"
+        className={className}
+        onClick={onSelect}
+        aria-pressed={selected}
+        whileTap={{ scale: 0.98 }}
+      >
+        <span>{label}</span>
+        {selected && <Check size={14} className="selection-inline-check" aria-hidden="true" />}
+      </motion.button>
     );
   }
 
@@ -103,31 +83,30 @@ const OptionCard = ({
       type="button"
       className={className}
       onClick={onSelect}
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.98 }}
       aria-pressed={selected}
-      {...(style.animateIn
-        ? { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.3 } }
-        : {})}
+      whileTap={{ scale: 0.985 }}
     >
       {Icon && style.icon && (
         <div className={style.icon}>
-          <Icon size={24} />
+          <Icon size={20} />
         </div>
       )}
-      {!style.content && (
+      {!style.content ? (
         <>
           <span className={style.label}>{label}</span>
           {description && style.desc && <span className={style.desc}>{description}</span>}
         </>
-      )}
-      {style.content && (
+      ) : (
         <div className={style.content}>
           <span className={style.label}>{label}</span>
           {description && style.desc && <span className={style.desc}>{description}</span>}
         </div>
       )}
-      {selected && style.indicator && <div className={style.indicator}>✓</div>}
+      {selected && style.indicator && (
+        <div className={style.indicator} aria-hidden="true">
+          <Check size={12} strokeWidth={3} />
+        </div>
+      )}
     </motion.button>
   );
 };

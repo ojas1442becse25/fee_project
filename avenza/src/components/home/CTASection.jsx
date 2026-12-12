@@ -1,84 +1,70 @@
-import { motion, useReducedMotion } from 'framer-motion'
-import { useNavigate } from 'react-router-dom'
-import { ArrowRight, Sparkles, Compass, CheckCircle2 } from 'lucide-react'
-import './CTASection.css'
+import { Link } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { motion } from 'framer-motion';
+import { ArrowRight, CheckCircle2, Compass, Sparkles } from 'lucide-react';
+import { demoLoaded } from '../../store/appSlice';
+import './CTASection.css';
 
-function CTASection() {
-  const navigate = useNavigate()
-  const shouldReduceMotion = useReducedMotion()
+export default function CTASection() {
+  const dispatch = useDispatch();
 
   return (
-    <section className="cta-section" aria-label="Get Started with Avenza">
-      {/* Background Volumetric Glows */}
-      <div className="cta-background" aria-hidden="true">
-        <div className="cta-orb cta-orb-1" />
-        <div className="cta-orb cta-orb-2" />
-      </div>
-
+    <section className="cta-section" aria-label="Start Career Discovery">
       <div className="container">
         <motion.div
           className="cta-card"
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.45 }}
         >
-          <div className="cta-eyebrow-pill">
-            <Sparkles size={13} className="cta-sparkle" />
-            <span>INSTANT DISCOVERY • ZERO PAYWALLS</span>
-          </div>
+          <div className="cta-ambient-glow" aria-hidden="true" />
+          <div className="cta-inner">
+            <span className="eyebrow-pill">
+              <Sparkles size={12} />
+              <span>Ready to explore?</span>
+            </span>
 
-          <h2 className="cta-title">
-            Your Future Deserves Conviction, <br />
-            <span className="cta-title-gradient">Not Ambiguity.</span>
-          </h2>
+            <h2 className="cta-title">
+              Turn curiosity into a clear career plan.
+            </h2>
 
-          <p className="cta-text">
-            Join thousands of ambitious students discovering their optimal career trajectory
-            with AVENZA. Take our fast 3-minute assessment and receive data-backed clarity today.
-          </p>
+            <p className="cta-text">
+              Complete the six-step assessment to generate personalized match scores, skill breakdowns, and sequenced roadmaps across 14 careers—completely free in your browser.
+            </p>
 
-          <div className="cta-action-row">
-            <motion.button
-              className="btn btn-primary cta-btn-primary"
-              onClick={() => navigate('/career-discovery')}
-              whileHover={shouldReduceMotion ? {} : { scale: 1.04, y: -2 }}
-              whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
-            >
-              <span>Start Free Career Discovery</span>
-              <ArrowRight size={18} />
-            </motion.button>
-
-            <motion.button
-              className="btn btn-secondary cta-btn-secondary"
-              onClick={() => navigate('/features')}
-              whileHover={shouldReduceMotion ? {} : { scale: 1.02, y: -2 }}
-              whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
-            >
-              <Compass size={17} />
-              <span>Explore Platform Features</span>
-            </motion.button>
-          </div>
-
-          {/* Trust Guarantees */}
-          <div className="cta-guarantees">
-            <div className="guarantee-item">
-              <CheckCircle2 size={15} className="guarantee-check" />
-              <span>No Sign-Up Required for Assessment</span>
+            <div className="cta-action-row">
+              <Link to="/career-discovery" className="btn btn-primary btn-lg">
+                <span>Start Free Assessment</span>
+                <ArrowRight size={18} />
+              </Link>
+              <Link
+                to="/career-recommendations"
+                className="btn btn-secondary btn-lg"
+                onClick={() => dispatch(demoLoaded())}
+              >
+                <Compass size={18} />
+                <span>Preview Sample Results</span>
+              </Link>
             </div>
-            <div className="guarantee-item">
-              <CheckCircle2 size={15} className="guarantee-check" />
-              <span>Instant Personalized Report</span>
-            </div>
-            <div className="guarantee-item">
-              <CheckCircle2 size={15} className="guarantee-check" />
-              <span>100% Free For Students</span>
+
+            <div className="cta-guarantees">
+              <span className="guarantee-item">
+                <CheckCircle2 size={15} />
+                No sign-up required to assess
+              </span>
+              <span className="guarantee-item">
+                <CheckCircle2 size={15} />
+                Auto-saved draft progress
+              </span>
+              <span className="guarantee-item">
+                <CheckCircle2 size={15} />
+                Compare careers side by side
+              </span>
             </div>
           </div>
         </motion.div>
       </div>
     </section>
-  )
+  );
 }
-
-export default CTASection

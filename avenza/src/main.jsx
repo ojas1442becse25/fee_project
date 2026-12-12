@@ -1,13 +1,20 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Provider } from 'react-redux'
+import { MotionConfig } from 'framer-motion'
+import { createAppStore } from './store/store.js'
+import './styles/tokens.css'
 import './index.css'
-// Global styles for the reusable UI components (Button, Modal,
-// ProgressBar, OptionCard, SkillTag, MatchScore, etc.)
 import './components/ui/ui.css'
 import App from './App.jsx'
 
-createRoot(document.getElementById('root')).render(
+const root = createRoot(document.getElementById('root'))
+createAppStore().then((store) => root.render(
   <StrictMode>
-    <App />
+    <Provider store={store}>
+      <MotionConfig reducedMotion="user">
+        <App />
+      </MotionConfig>
+    </Provider>
   </StrictMode>,
-)
+))

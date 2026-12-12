@@ -1,6 +1,6 @@
-/* ---------------------------------------------------------------
-   Reusable UI components styles
-   --------------------------------------------------------------- */
+/* ==========================================================================
+   Reusable UI Components Styles
+   ========================================================================== */
 
 /* ProgressBar */
 .progress-bar-ui {
@@ -10,155 +10,107 @@
 .progress-bar-ui-header {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   font-size: 0.8125rem;
-  margin-bottom: 0.375rem;
+  margin-bottom: 0.4rem;
 }
 
 .progress-bar-ui-label {
-  color: var(--text);
-  opacity: 0.7;
+  color: var(--text-secondary);
+  font-weight: 500;
 }
 
 .progress-bar-ui-value {
   color: var(--accent);
+  font-family: var(--font-mono);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .progress-bar-ui-track {
-  height: 6px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 3px;
+  height: 7px;
+  background: rgba(148, 163, 184, 0.12);
+  border-radius: var(--radius-full);
   overflow: hidden;
 }
 
 .progress-bar-ui-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--primary), var(--accent));
-  border-radius: 999px;
-  transition: width 0.4s ease;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+  border-radius: var(--radius-full);
+  transition: width 0.45s var(--ease-out-expo);
 }
 
-/* OptionCard content wrapper (shared by icon variants) */
-.option-card-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-width: 0;
-}
-
-/* SkillTag */
-.skill-tag {
-  display: inline-block;
-  padding: 0.375rem 0.875rem;
-  background: rgba(37, 99, 235, 0.12);
-  border: 1px solid rgba(37, 99, 235, 0.25);
-  border-radius: 6px;
+/* Skill / Stream Tag */
+.skill-tag,
+.stream-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.78rem;
+  border-radius: var(--radius-sm);
   font-size: 0.8125rem;
-  color: var(--text);
   font-weight: 500;
+  line-height: 1.25;
 }
 
-/* Tag list inside career cards */
-.skills-tag-list {
+.skill-tag {
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  color: #dbeafe;
+}
+
+.stream-tag {
+  background: rgba(56, 189, 248, 0.11);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #bae6fd;
+}
+
+.skills-tag-list,
+.stream-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-/* Saved button state */
-.btn.saved {
-  background: rgba(16, 185, 129, 0.12);
-  border-color: rgba(16, 185, 129, 0.35);
-  color: var(--success);
-}
-
-/* Modal */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(2, 6, 23, 0.7);
-  backdrop-filter: blur(4px);
-  display: flex;
+/* Radial MatchScore */
+.match-circle-pro {
+  position: relative;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
-  z-index: 1000;
+  flex-shrink: 0;
 }
 
-.modal-card {
-  width: 100%;
-  max-width: 440px;
-  background: var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  padding: 1.5rem;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-}
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1rem;
-}
-
-.modal-title {
-  font-size: 1.125rem;
-  color: var(--text);
-}
-
-.modal-close {
-  background: none;
-  border: none;
-  color: var(--text);
-  opacity: 0.6;
-  cursor: pointer;
-  display: flex;
-}
-
-.modal-close:hover {
-  opacity: 1;
-}
-
-.modal-body {
-  color: var(--text);
-  opacity: 0.85;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-}
-
-/* Small helper for card action rows */
-.card-actions {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-top: 1rem;
-}
-
-/* Shared form-field label (Login + Dashboard profile forms) */
-.field-label {
+.progress-ring {
   display: block;
-  font-size: 0.875rem;
-  font-weight: 500;
-  margin-bottom: 0.5rem;
-  color: var(--text);
-  opacity: 0.85;
 }
 
-@media (max-width: 480px) {
-  .modal-card {
-    padding: 1.25rem;
-  }
+.progress-ring-circle {
+  stroke-linecap: round;
 }
 
-/* Accessible FormField component styles */
+.match-percentage-circle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+/* FormField */
 .form-field-group {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.42rem;
   width: 100%;
-  margin-bottom: 1.125rem;
+  margin-bottom: 1.15rem;
   text-align: left;
 }
 
@@ -168,15 +120,17 @@
   justify-content: space-between;
 }
 
-.form-field-label {
+.form-field-label,
+.field-label {
+  display: block;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--text);
-  opacity: 0.9;
+  color: var(--text-secondary);
 }
 
-.form-field-required {
-  color: #f87171;
+.form-field-required,
+.field-required {
+  color: var(--danger);
   margin-left: 0.25rem;
 }
 
@@ -189,48 +143,64 @@
 
 .form-field-icon {
   position: absolute;
-  left: 1rem;
-  color: var(--text);
-  opacity: 0.5;
+  left: 0.95rem;
+  color: var(--text-subtle);
   pointer-events: none;
+  transition: color var(--duration-fast) ease;
 }
 
 .form-field-input {
   width: 100%;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
-  padding: 0.75rem 1rem;
-  color: var(--text);
-  font-family: inherit;
+  background: rgba(6, 10, 20, 0.65);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 0.78rem 1rem;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
   font-size: 0.9375rem;
-  transition: all 0.25s ease;
+  line-height: 1.5;
+  transition:
+    border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
+}
+
+.form-field-input::placeholder {
+  color: var(--text-subtle);
 }
 
 .form-field-input.has-icon {
   padding-left: 2.75rem;
 }
 
+.form-field-input.has-trailing {
+  padding-right: 2.75rem;
+}
+
 .form-field-input:focus {
   outline: none;
   border-color: var(--accent);
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+  background: rgba(15, 23, 42, 0.9);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+}
+
+.form-field-input-wrapper:focus-within .form-field-icon {
+  color: var(--accent);
 }
 
 .form-field-input.has-error {
-  border-color: #f87171;
-  background: rgba(239, 68, 68, 0.05);
+  border-color: var(--danger);
+  background: rgba(248, 113, 113, 0.06);
 }
 
 .form-field-input.has-error:focus {
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18);
 }
 
 .form-field-error {
   font-size: 0.8125rem;
-  color: #f87171;
-  margin-top: 0.25rem;
+  color: #fca5a5;
+  margin-top: 0.2rem;
   display: flex;
   align-items: center;
   gap: 0.375rem;
@@ -238,7 +208,82 @@
 
 .form-field-hint {
   font-size: 0.8125rem;
-  color: var(--text);
-  opacity: 0.6;
-  margin-top: 0.25rem;
-}
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.74);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 1500;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 460px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-lg), var(--inset-highlight);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.modal-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.modal-close {
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close:hover {
+  color: var(--text-primary);
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.modal-body {
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* OptionCard shared content wrapper */
+.option-card-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.card-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}

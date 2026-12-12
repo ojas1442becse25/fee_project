@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { motion, useReducedMotion, AnimatePresence } from 'framer-motion'
-import { Link } from 'react-router-dom'
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   Code,
   Brain,
@@ -10,185 +10,203 @@ import {
   HeartPulse,
   Scale,
   Building2,
+  Gamepad2,
+  Calculator,
+  LineChart,
+  Microscope,
+  Pill,
+  Dna,
   ArrowRight,
-  TrendingUp
-} from 'lucide-react'
-import SectionHeader from './SectionHeader'
-import './CareerCategories.css'
+  Bookmark,
+  BookmarkCheck,
+  Search,
+  Layers,
+} from 'lucide-react';
+import { listCareers } from '../../services/careerService';
+import useSavedCareers from '../../hooks/useSavedCareers';
+import './CareerCategories.css';
 
-const CATEGORIES = [
-  {
-    icon: Code,
-    label: 'Software Engineering',
-    slug: 'software-engineer',
-    group: 'tech',
-    salary: '₹8 – 25 LPA',
-    demand: 'High Demand',
-    color: '#38bdf8',
-  },
-  {
-    icon: Brain,
-    label: 'Artificial Intelligence',
-    slug: 'ai-engineer',
-    group: 'ai',
-    salary: '₹12 – 35 LPA',
-    demand: 'Exponential',
-    color: '#c084fc',
-  },
-  {
-    icon: Database,
-    label: 'Data Science & Analytics',
-    slug: 'data-scientist',
-    group: 'ai',
-    salary: '₹10 – 28 LPA',
-    demand: 'High Growth',
-    color: '#34d399',
-  },
-  {
-    icon: Shield,
-    label: 'Cyber Security & Defense',
-    slug: 'cyber-security-analyst',
-    group: 'tech',
-    salary: '₹9 – 24 LPA',
-    demand: 'Critical Need',
-    color: '#60a5fa',
-  },
-  {
-    icon: Palette,
-    label: 'UI/UX & Product Design',
-    slug: 'ui-ux-designer',
-    group: 'creative',
-    salary: '₹7 – 20 LPA',
-    demand: 'High Growth',
-    color: '#f472b6',
-  },
-  {
-    icon: HeartPulse,
-    label: 'Medicine & Healthcare',
-    slug: 'doctor',
-    group: 'core',
-    salary: '₹10 – 30+ LPA',
-    demand: 'Vital / Prestige',
-    color: '#f87171',
-  },
-  {
-    icon: Scale,
-    label: 'Corporate & Tech Law',
-    slug: 'lawyer',
-    group: 'core',
-    salary: '₹8 – 22 LPA',
-    demand: 'High Stability',
-    color: '#fbbf24',
-  },
-  {
-    icon: Building2,
-    label: 'Civil & Public Services',
-    slug: 'ias-officer',
-    group: 'core',
-    salary: 'Govt Scale',
-    demand: 'Leadership',
-    color: '#4ade80',
-  },
-]
+const ICON_BY_SLUG = {
+  'software-engineer': Code,
+  'ai-engineer': Brain,
+  'data-scientist': Database,
+  'cyber-security-analyst': Shield,
+  'ui-ux-designer': Palette,
+  'game-developer': Gamepad2,
+  doctor: HeartPulse,
+  pharmacist: Pill,
+  biotechnologist: Dna,
+  lawyer: Scale,
+  'ias-officer': Building2,
+  'chartered-accountant': Calculator,
+  'business-analyst': LineChart,
+  'research-scientist': Microscope,
+};
 
 const FILTER_TABS = [
-  { id: 'all', label: 'All Disciplines' },
-  { id: 'tech', label: 'Tech & Engineering' },
-  { id: 'ai', label: 'AI & Data' },
-  { id: 'creative', label: 'Creative & Design' },
-  { id: 'core', label: 'Professional & Core' },
-]
+  { id: 'all', label: 'All Pathways' },
+  { id: 'Technology', label: 'Technology' },
+  { id: 'Medical', label: 'Medical & Bio' },
+  { id: 'Creative', label: 'Creative & Design' },
+  { id: 'Business', label: 'Business' },
+  { id: 'Government', label: 'Law & Public Service' },
+  { id: 'Research', label: 'Research' },
+];
 
-function CareerCategories() {
-  const shouldReduceMotion = useReducedMotion()
-  const [activeFilter, setActiveFilter] = useState('all')
+export default function CareerCategories() {
+  const [filter, setFilter] = useState('all');
+  const [search, setSearch] = useState('');
+  const allCareers = useMemo(() => listCareers(), []);
+  const { isSaved, toggleSave } = useSavedCareers();
 
-  const filteredCategories = CATEGORIES.filter(
-    (c) => activeFilter === 'all' || c.group === activeFilter
-  )
+  const filteredCareers = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return allCareers.filter((career) => {
+      const matchesTab =
+        filter === 'all' ||
+        career.category === filter ||
+        (filter === 'Government' && career.category.startsWith('Government'));
+      if (!matchesTab) return false;
+      if (!q) return true;
+      const haystack = [
+        career.title,
+        career.category,
+        career.description,
+        career.futureOutlook,
+        ...(career.interests ?? []),
+        ...(career.requiredSkills ?? []),
+        ...(career.recommendedStreams ?? []),
+        ...(career.roadmap ?? []).map((stage) => `${stage.stage ?? ''} ${stage.detail ?? ''}`),
+      ].join(' ').toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [allCareers, filter, search]);
 
   return (
-    <section className="career-categories-section" aria-label="Explore Career Paths">
+    <section id="career-library" className="career-categories-section" aria-label="Career Explorer">
       <div className="container">
-        <SectionHeader
-          badge="EXPANSIVE DIRECTORY"
-          title="Explore High-Conviction Career Disciplines"
-          subtitle="Discover vetted pathways across engineering, AI, design, and healthcare with real compensation benchmarks."
-        />
+        <div className="categories-header-wrap">
+          <div>
+            <span className="eyebrow-pill">
+              <Layers size={12} />
+              <span>Career Directory</span>
+            </span>
+            <h2 className="section-heading-title">
+              Explore all {allCareers.length} curated career roadmaps.
+            </h2>
+          </div>
 
-        {/* Filter Pills */}
-        <div className="category-filter-bar" role="tablist" aria-label="Filter careers by field">
-          {FILTER_TABS.map((tab) => (
+          <div className="library-search-wrap">
+            <Search size={16} className="library-search-icon" aria-hidden="true" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search careers, skills, or stream (e.g. PCM, Figma)..."
+              aria-label="Search career roadmaps"
+              className="library-search-input"
+            />
+          </div>
+        </div>
+
+        <div className="category-filter-bar" role="group" aria-label="Filter careers by category">
+          {FILTER_TABS.map(({ id, label }) => (
             <button
-              key={tab.id}
-              role="tab"
-              aria-selected={activeFilter === tab.id}
-              className={`filter-tab-pill ${activeFilter === tab.id ? 'active' : ''}`}
-              onClick={() => setActiveFilter(tab.id)}
+              key={id}
+              type="button"
+              className={`filter-tab-pill ${filter === id ? 'active' : ''}`}
+              aria-pressed={filter === id}
+              onClick={() => setFilter(id)}
             >
-              {tab.label}
+              {label}
             </button>
           ))}
+          <span className="filter-result-count">
+            Showing {filteredCareers.length} of {allCareers.length}
+          </span>
         </div>
 
-        {/* Cards Grid */}
-        <div className="categories-grid">
-          <AnimatePresence mode="popLayout">
-            {filteredCategories.map((category) => {
-              const Icon = category.icon
+        {filteredCareers.length === 0 ? (
+          <div className="library-empty-state surface-card">
+            <p>No career roadmaps matched &ldquo;{search}&rdquo;.</p>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                setFilter('all');
+                setSearch('');
+              }}
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : (
+          <div className="categories-grid">
+            {filteredCareers.map((career) => {
+              const Icon = ICON_BY_SLUG[career.slug] || Code;
+              const saved = isSaved(career.id);
               return (
-                <motion.div
-                  key={category.slug}
+                <motion.article
+                  key={career.id}
+                  className="category-card surface-card-interactive"
                   layout
-                  className="category-card"
-                  initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.2 }}
-                  whileHover={shouldReduceMotion ? {} : { y: -8, scale: 1.02, transition: { duration: 0.2 } }}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.05 }}
+                  transition={{ duration: 0.35 }}
                 >
-                  <Link
-                    to={`/career/${category.slug}`}
-                    className="category-card-link"
-                    aria-label={`Explore ${category.label} career path`}
-                  >
-                    <div className="category-card-top">
-                      <div
-                        className="category-icon-wrapper"
-                        style={{
-                          backgroundColor: `${category.color}20`,
-                          borderColor: `${category.color}45`,
-                          color: category.color
-                        }}
+                  <div className="category-card-top">
+                    <div className="category-icon-wrapper">
+                      <Icon size={20} />
+                    </div>
+                    <div className="category-top-actions">
+                      <span className="category-demand-badge">{career.growth} Growth</span>
+                      <button
+                        type="button"
+                        className={`category-bookmark-btn ${saved ? 'saved' : ''}`}
+                        onClick={() => toggleSave(career)}
+                        aria-label={saved ? `Remove ${career.title} from saved` : `Save ${career.title}`}
+                        aria-pressed={saved}
+                        title={saved ? 'Saved to Dashboard' : 'Save Career'}
                       >
-                        <Icon size={26} />
-                      </div>
-                      <span className="category-demand-badge" style={{ color: category.color, borderColor: `${category.color}40`, backgroundColor: `${category.color}15` }}>
-                        <TrendingUp size={11} />
-                        {category.demand}
+                        {saved ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <span className="category-eyebrow">{career.category}</span>
+                  <h3 className="category-label">{career.title}</h3>
+                  <p className="category-short-desc">{career.description}</p>
+
+                  <div className="category-skills-row">
+                    {career.requiredSkills.slice(0, 3).map((skill) => (
+                      <span key={skill} className="mini-skill-chip">
+                        {skill}
                       </span>
-                    </div>
+                    ))}
+                  </div>
 
-                    <h3 className="category-label">{category.label}</h3>
-
-                    <div className="category-salary-row">
-                      <span className="salary-label">Typical Package:</span>
-                      <span className="salary-val">{category.salary}</span>
+                  <div className="category-salary-row">
+                    <div>
+                      <span className="salary-label">Sample Range</span>
+                      <strong className="salary-val">{career.salary}</strong>
                     </div>
-
-                    <div className="category-card-footer">
-                      <span className="view-details-text">Explore Career Graph</span>
-                      <ArrowRight size={15} className="category-arrow" />
+                    <div className="stream-align-right">
+                      <span className="salary-label">Streams</span>
+                      <strong className="stream-val">{career.recommendedStreams.join(' / ')}</strong>
                     </div>
+                  </div>
+
+                  <Link to={`/career/${career.slug}`} className="category-card-footer">
+                    <span>View Roadmap &amp; Details</span>
+                    <ArrowRight size={15} className="category-arrow" />
                   </Link>
-                </motion.div>
-              )
+                </motion.article>
+              );
             })}
-          </AnimatePresence>
-        </div>
+          </div>
+        )}
       </div>
     </section>
-  )
+  );
 }
-
-export default CareerCategories

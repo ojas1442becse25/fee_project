@@ -1,64 +1,53 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import OptionCard from '../ui/OptionCard';
 import { assessmentQuestions } from '../../data/assessmentQuestions';
-import { AlertCircle, CheckCircle2 } from 'lucide-react';
 
-// Step 1 - "About You"
-// Demonstrates: useRef (auto-focus), useEffect, controlled inputs,
-// field-specific validation feedback, and receiving handlers as props.
 const AboutYouStep = ({ formData, updateForm, selectOption }) => {
   const nameInputRef = useRef(null);
+  const [nameTouched, setNameTouched] = useState(false);
   const educationLevels = assessmentQuestions.find((q) => q.id === 'about-you').educationLevels;
 
   const isNameEmpty = !formData.name || formData.name.trim().length === 0;
+  const nameError = nameTouched && isNameEmpty;
   const isClassSelected = Boolean(formData.class);
 
-  // Automatically focus the name input when the assessment starts.
   useEffect(() => {
-    nameInputRef.current?.focus();
+    nameInputRef.current?.focus({ preventScroll: true });
   }, []);
 
   return (
     <div className="question-section">
-      <h2 className="question-heading">Let's start with you</h2>
+      <h2 className="question-heading">Let&apos;s start with you</h2>
+      <p className="question-subtext">Personalize your results report and select your current stage of study.</p>
 
       <div className="question-group">
         <label htmlFor="student-name" className="question-label">
-          What should we call you? <span style={{ color: '#f87171' }}>*</span>
+          What should we call you? <span className="required-mark">*</span>
         </label>
-        {/* Controlled input: value comes from formData, onChange updates it */}
         <input
           id="student-name"
           ref={nameInputRef}
           type="text"
-          placeholder="Enter your full name"
+          maxLength={60}
+          placeholder="Enter your name or nickname"
           value={formData.name || ''}
           onChange={(e) => updateForm({ name: e.target.value })}
-          className={`text-input-large ${isNameEmpty && formData.name !== undefined ? 'input-pending' : ''}`}
+          onBlur={() => setNameTouched(true)}
+          className={`text-input-large ${nameError ? 'input-pending' : ''}`}
           aria-required="true"
-          aria-invalid={isNameEmpty}
+          aria-invalid={nameError}
           aria-describedby="name-helper"
         />
-        <div id="name-helper" style={{ marginTop: '0.375rem', fontSize: '0.8125rem' }}>
-          {isNameEmpty ? (
-            <span style={{ color: '#f87171', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <AlertCircle size={13} />
-              Please enter your name to personalize your career discovery.
-            </span>
-          ) : (
-            <span style={{ color: '#34d399', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <CheckCircle2 size={13} />
-              Looks great!
-            </span>
-          )}
-        </div>
+        <p id="name-helper" className={nameError ? 'step-error-msg' : 'step-helper-msg'} aria-live="polite">
+          {nameError ? 'Enter a name or nickname to continue.' : 'A nickname is completely fine.'}
+        </p>
       </div>
 
-      <div className="question-group" style={{ marginTop: '2rem' }}>
+      <div className="question-group">
         <label className="question-label">
-          Where are you currently in your education? <span style={{ color: '#f87171' }}>*</span>
+          Where are you currently in your education? <span className="required-mark">*</span>
         </label>
-        <div className="selection-cards" role="radiogroup" aria-label="Education level">
+        <div className="selection-cards" role="group" aria-label="Education level">
           {educationLevels.map((level) => (
             <OptionCard
               key={level}
@@ -70,8 +59,8 @@ const AboutYouStep = ({ formData, updateForm, selectOption }) => {
           ))}
         </div>
         {!isClassSelected && (
-          <p style={{ marginTop: '0.5rem', color: 'rgba(255,255,255,0.5)', fontSize: '0.8125rem' }}>
-            Choose your current education level to help tailor academic roadmaps.
+          <p className="step-helper-msg">
+            Choose your current education level to tailor roadmap stages.
           </p>
         )}
       </div>

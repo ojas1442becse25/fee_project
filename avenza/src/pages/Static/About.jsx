@@ -1,360 +1,215 @@
-import { motion, useReducedMotion } from 'framer-motion'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
-  Compass,
-  Sparkles,
-  Target,
-  Layers,
   ArrowRight,
-  ShieldCheck,
-  TrendingUp,
-  Cpu,
   BrainCircuit,
-  Sliders,
   CheckCircle2,
+  Compass,
+  Layers,
+  Lock,
+  Sliders,
+  TrendingUp,
   XCircle,
-} from 'lucide-react'
-import './About.css'
+} from 'lucide-react';
+import useDocumentTitle from '../../hooks/useDocumentTitle';
+import { listCareers } from '../../services/careerService';
+import Footer from '../../components/home/Footer';
+import './About.css';
 
-function About() {
-  const shouldReduceMotion = useReducedMotion()
+const PIPELINE_STAGES = [
+  {
+    stage: '01 · Intake',
+    title: 'Academic & Personal Profile',
+    desc: 'Capture your current education stage, stream (PCM, PCB, Commerce, Arts, or Other), marks percentage, interests, and strengths.',
+    icon: Layers,
+  },
+  {
+    stage: '02 · Vector Weighting',
+    title: 'Multi-Factor Evaluation',
+    desc: 'Our deterministic engine weighs Stream (25 pts), Interests (25 pts), Skills (25 pts), Goal & Preferences (15 pts), and Marks (10 pts).',
+    icon: Sliders,
+  },
+  {
+    stage: '03 · Explainability',
+    title: 'Transparent Match Reasons',
+    desc: 'Every ranked recommendation explicitly lists which of your selections boosted its score—zero hidden black-box rules.',
+    icon: BrainCircuit,
+  },
+  {
+    stage: '04 · Trajectory',
+    title: 'Actionable Career Roadmaps',
+    desc: 'Explore 4-stage milestone timelines, required tools and skills, illustrative salary bands, and bookmark favorites locally.',
+    icon: TrendingUp,
+  },
+];
 
-  const fadeUp = {
-    hidden: shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
-    visible: (custom = 0) => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        delay: shouldReduceMotion ? 0 : custom * 0.1,
-        duration: 0.6,
-        ease: [0.16, 1, 0.3, 1],
-      },
-    }),
-  }
+const COMPARISON_ROWS = [
+  {
+    criterion: 'Guidance Basis',
+    traditional: 'Generic personality labels or informal peer advice.',
+    avenza: 'Weighted alignment across academic stream, skills, interests, goals, and marks.',
+  },
+  {
+    criterion: 'Score Transparency',
+    traditional: 'Opaque recommendations with no breakdown of why they fit.',
+    avenza: 'Full 100-point scoring breakdown and tailored match reasons per career.',
+  },
+  {
+    criterion: 'Pathway Depth',
+    traditional: 'Brief job summaries disconnected from school and degree stages.',
+    avenza: '4-stage structured roadmaps from 10th/12th foundations to specialization.',
+  },
+  {
+    criterion: 'Privacy & Access',
+    traditional: 'Forced sign-up funnels, lead capture, or paywalled reports.',
+    avenza: '100% client-side computation in your browser with guest mode and local storage.',
+  },
+];
 
-  const workflowSteps = [
-    {
-      stage: 'STAGE 01',
-      title: 'Academic Foundations',
-      desc: 'Capture education stage, current academic focus (Science, CS, Commerce, Arts), and performance benchmarks.',
-      icon: Layers,
-    },
-    {
-      stage: 'STAGE 02',
-      title: 'Passion & Strengths Profiling',
-      desc: 'Identify core cognitive strengths—analytical reasoning, creative design, problem-solving, and leadership.',
-      icon: BrainCircuit,
-    },
-    {
-      stage: 'STAGE 03',
-      title: 'Weighted Match Scoring',
-      desc: 'Profile vectors cross-reference against 12+ real-world career prerequisites to calculate honest match percentages.',
-      icon: Sliders,
-    },
-    {
-      stage: 'STAGE 04',
-      title: 'Milestone Roadmaps',
-      desc: 'Access curated technical competencies, expected salary compensation curves, and track bookmarked pathways.',
-      icon: TrendingUp,
-    },
-  ]
-
-  const comparisons = [
-    {
-      criterion: 'Guidance Approach',
-      traditional: 'Static, one-size-fits-all questionnaires with generic labels.',
-      avenza: 'Dynamic multi-factor alignment weighting academic stream, skills, and goals.',
-    },
-    {
-      criterion: 'Scoring Transparency',
-      traditional: 'Mysterious black-box results with no explanation of "why".',
-      avenza: 'Transparent breakdown showing interest overlap and skill alignment.',
-    },
-    {
-      criterion: 'Actionable Clarity',
-      traditional: 'Vague career definitions with outdated textbook syllabi.',
-      avenza: 'Realistic industry skills, salary insights, and step-by-step roadmaps.',
-    },
-    {
-      criterion: 'Student Privacy & Speed',
-      traditional: 'Aggressive marketing funnels and forced sales calls.',
-      avenza: '100% private, instant client-side computation with zero spam.',
-    },
-  ]
+export default function About() {
+  useDocumentTitle('About | Avenza');
+  const careerCount = listCareers().length;
 
   return (
-    <div className="about-page">
-      <div className="about-container">
-        {/* Editorial Hero */}
-        <motion.section
-          className="about-hero"
-          initial="hidden"
-          animate="visible"
-          variants={fadeUp}
-        >
-          <div className="about-pill">
-            <Compass size={15} />
-            <span>Platform Manifesto • Student-First Discovery</span>
-          </div>
+    <div className="about-page page-backdrop">
+      <div className="page-grid-overlay" aria-hidden="true" />
 
-          <h1 className="about-hero-title">
-            Democratizing <span className="gradient-text">Career Clarity</span> for Every Student.
+      <div className="container about-container">
+        {/* Hero */}
+        <motion.header
+          className="about-hero"
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+        >
+          <span className="eyebrow-pill">
+            <Compass size={13} />
+            <span>About AVENZA</span>
+          </span>
+
+          <h1 className="about-title">
+            Replacing career guesswork with{' '}
+            <span className="text-gradient">explainable clarity.</span>
           </h1>
 
-          <p className="about-hero-sub">
-            AVENZA was engineered to solve one fundamental dilemma: students making life-defining
-            decisions in the dark. We replace peer pressure and scattered opinions with an explainable,
-            data-driven guidance engine.
+          <p className="about-subtitle">
+            Choosing a field after school shouldn&apos;t rely on hearsay or scattered forums. AVENZA connects what you genuinely enjoy and excel at with structured career pathways—right inside your browser.
           </p>
 
-          {/* Fact Sheet Spec Bar */}
-          <div className="about-fact-bar">
-            <div className="about-fact-item">
-              <span className="about-fact-value">12+</span>
-              <span className="about-fact-label">Curated Roles</span>
-              <span className="about-fact-desc">Tech, design, science & law</span>
+          <div className="about-stats-strip">
+            <div className="about-stat-tile surface-card">
+              <strong>{careerCount}</strong>
+              <span>Curated Roadmaps</span>
+              <small>Tech, Medical, Design, Law &amp; Core</small>
             </div>
-            <div className="about-fact-item">
-              <span className="about-fact-value">4</span>
-              <span className="about-fact-label">Evaluation Vectors</span>
-              <span className="about-fact-desc">Stream, skills, goals & interests</span>
+            <div className="about-stat-tile surface-card">
+              <strong>5</strong>
+              <span>Scoring Vectors</span>
+              <small>Stream, Interests, Skills, Goal &amp; Preferences, Marks</small>
             </div>
-            <div className="about-fact-item">
-              <span className="about-fact-value">100%</span>
-              <span className="about-fact-label">Explainable Scoring</span>
-              <span className="about-fact-desc">Zero black-box mystery</span>
+            <div className="about-stat-tile surface-card">
+              <strong>6</strong>
+              <span>Assessment Steps</span>
+              <small>Auto-saved draft progress locally</small>
             </div>
-            <div className="about-fact-item">
-              <span className="about-fact-value">Client-Side</span>
-              <span className="about-fact-label">Fast & Private</span>
-              <span className="about-fact-desc">Instant offline-resilient SPA</span>
+            <div className="about-stat-tile surface-card">
+              <strong>100%</strong>
+              <span>Client-Side Private</span>
+              <small>Guest exploration or local demo workspace</small>
             </div>
           </div>
-        </motion.section>
+        </motion.header>
 
-        {/* Narrative / Problem Section */}
-        <section className="about-narrative-section">
-          <div className="about-narrative-grid">
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
-              variants={fadeUp}
-            >
-              <span className="about-section-tag">
-                <Target size={14} /> The Problem We Address
-              </span>
-              <h2 className="about-section-heading">
-                The Crisis of Uninformed Choices
-              </h2>
-              <p className="about-body-text">
-                Every year, millions of students choose academic streams and career paths based on
-                fragmented internet rumors, rigid social expectations, or high-pressure entrance exams.
-                The consequence is widespread burnout, career regret, and students discovering too late
-                that their day-to-day work does not align with their actual strengths.
-              </p>
-              <p className="about-body-text">
-                Traditional career counseling is often either prohibitively expensive or consists of
-                superficial personality quizzes that fail to connect academic realities with current
-                industry demands.
-              </p>
-
-              <div className="about-quote-box">
-                "A student’s career path shouldn’t be chosen by default; it should be anchored in
-                intellectual curiosity, demonstrable strengths, and realistic market roadmaps."
-              </div>
-            </motion.div>
-
-            {/* Comparison Matrix */}
-            <motion.div
-              className="about-comparison-card"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
-              custom={1}
-              variants={fadeUp}
-            >
-              <div className="comparison-header">The Paradigm Shift</div>
-              {comparisons.map((item, idx) => (
-                <div key={idx} className="comparison-item">
-                  <span className="comparison-row-title">{item.criterion}</span>
-                  <div className="comparison-bad">
-                    <XCircle size={16} className="shrink-0" style={{ marginTop: '2px' }} />
-                    <span>{item.traditional}</span>
-                  </div>
-                  <div className="comparison-good">
-                    <CheckCircle2 size={16} className="shrink-0" style={{ marginTop: '2px' }} />
-                    <span>{item.avenza}</span>
-                  </div>
-                </div>
-              ))}
-            </motion.div>
-          </div>
-        </section>
-
-        {/* Bento Philosophy Grid */}
-        <section className="about-bento-section">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={fadeUp}
-            style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto 2.5rem' }}
-          >
-            <span className="about-section-tag">
-              <Sparkles size={14} /> Our Core Philosophy
-            </span>
-            <h2 className="about-section-heading">Principles Behind the Platform</h2>
-            <p className="about-body-text">
-              Built on empathy, algorithmic rigor, and student empowerment.
+        {/* Visual Methodology Pipeline */}
+        <section className="about-section" aria-labelledby="pipeline-heading">
+          <div className="about-section-head">
+            <span className="eyebrow-pill">How Decisions Are Formed</span>
+            <h2 id="pipeline-heading">Inside the AVENZA Intelligence Pipeline</h2>
+            <p>
+              Instead of locking students into static buckets, every recommendation is synthesized from five transparent inputs.
             </p>
-          </motion.div>
-
-          <div className="about-bento-grid">
-            {/* Bento Card 1 - Large */}
-            <motion.div
-              className="bento-card bento-card--large"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
-              custom={0}
-              variants={fadeUp}
-            >
-              <div className="bento-icon-box">
-                <Cpu size={24} />
-              </div>
-              <h3 className="bento-card-title">Transparent, Explainable Alignment</h3>
-              <p className="bento-card-body">
-                We believe that black-box guidance algorithms alienate students. Instead of a single
-                arbitrary percentage, AVENZA breaks down the overlap between a user's stated academic
-                stream, selected strengths, and genuine curiosity. If software engineering ranks high,
-                the student sees exactly which interests—like problem solving and logic—drove that result.
-              </p>
-              <div className="bento-tags">
-                <span className="bento-tag">Academic Stream Weighting</span>
-                <span className="bento-tag">Cross-Disciplinary Aliasing</span>
-                <span className="bento-tag">Real-Time Scoring</span>
-                <span className="bento-tag">0% Data Tracking</span>
-              </div>
-            </motion.div>
-
-            {/* Bento Card 2 */}
-            <motion.div
-              className="bento-card"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
-              custom={1}
-              variants={fadeUp}
-            >
-              <div className="bento-icon-box purple">
-                <TrendingUp size={24} />
-              </div>
-              <h3 className="bento-card-title">Market Realism Over Hype</h3>
-              <p className="bento-card-body">
-                We pair every career recommendation with real data: compensation ranges, difficulty
-                curves, and current market demand. Students prepare for real industries, not abstract theories.
-              </p>
-              <div className="bento-tags">
-                <span className="bento-tag">Verified Skill Sets</span>
-                <span className="bento-tag">Salary Expectations</span>
-              </div>
-            </motion.div>
-
-            {/* Bento Card 3 */}
-            <motion.div
-              className="bento-card"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
-              custom={2}
-              variants={fadeUp}
-            >
-              <div className="bento-icon-box emerald">
-                <ShieldCheck size={24} />
-              </div>
-              <h3 className="bento-card-title">Agency & The "Plan B"</h3>
-              <p className="bento-card-body">
-                Career journeys are rarely linear. AVENZA encourages bookmarking alternative options
-                and comparing adjacent paths so students always have confident backup strategies.
-              </p>
-              <div className="bento-tags">
-                <span className="bento-tag">Saved Careers Tracker</span>
-                <span className="bento-tag">Multi-Path Comparison</span>
-              </div>
-            </motion.div>
           </div>
-        </section>
 
-        {/* Workflow / Architecture Section */}
-        <section className="about-workflow-section">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={fadeUp}
-            style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto' }}
-          >
-            <span className="about-section-tag">
-              <Layers size={14} /> The Guidance Engine
-            </span>
-            <h2 className="about-section-heading">How Career Discovery Works</h2>
-            <p className="about-body-text">
-              Four structured phases from initial intake to personalized career roadmaps.
-            </p>
-          </motion.div>
-
-          <div className="workflow-track">
-            {workflowSteps.map((step, idx) => {
-              const Icon = step.icon
+          <div className="pipeline-grid">
+            {PIPELINE_STAGES.map((item, idx) => {
+              const Icon = item.icon;
               return (
                 <motion.div
-                  key={idx}
-                  className="workflow-card"
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.2 }}
-                  custom={idx}
-                  variants={fadeUp}
+                  key={item.stage}
+                  className="pipeline-card surface-card"
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ duration: 0.4, delay: idx * 0.06 }}
                 >
-                  <div className="workflow-header">
-                    <span className="workflow-stage-pill">{step.stage}</span>
-                    <Icon size={20} className="workflow-icon" />
+                  <div className="pipeline-card-top">
+                    <span className="pipeline-icon">
+                      <Icon size={20} />
+                    </span>
+                    <span className="pipeline-stage-tag">{item.stage}</span>
                   </div>
-                  <h3 className="workflow-title">{step.title}</h3>
-                  <p className="workflow-desc">{step.desc}</p>
+                  <h3>{item.title}</h3>
+                  <p>{item.desc}</p>
                 </motion.div>
-              )
+              );
             })}
           </div>
         </section>
 
-        {/* Polished Closing Section with CTA */}
-        <motion.section
-          className="about-cta-card"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={fadeUp}
-        >
-          <h2 className="about-cta-title">Find Where Your Strengths Meet the Future</h2>
-          <p className="about-cta-desc">
-            Take our guided career discovery assessment to explore matched professions, review
-            detailed skills roadmaps, and save your favorite paths.
-          </p>
-          <div className="about-cta-buttons">
-            <Link to="/career-discovery" className="btn btn-primary">
-              <span>Begin Career Discovery</span>
+        {/* Comparison Matrix */}
+        <section className="about-section" aria-labelledby="comparison-heading">
+          <div className="about-section-head">
+            <span className="eyebrow-pill">Why It Matters</span>
+            <h2 id="comparison-heading">Built for Students, Not Lead Funnels</h2>
+          </div>
+
+          <div className="comparison-table-card surface-card">
+            <div className="comparison-table-head">
+              <span>Dimension</span>
+              <span className="col-bad">Traditional Counseling</span>
+              <span className="col-good">AVENZA Platform</span>
+            </div>
+            {COMPARISON_ROWS.map((row) => (
+              <div key={row.criterion} className="comparison-table-row">
+                <div className="row-criterion">{row.criterion}</div>
+                <div className="row-bad">
+                  <XCircle size={16} />
+                  <span>{row.traditional}</span>
+                </div>
+                <div className="row-good">
+                  <CheckCircle2 size={16} />
+                  <span>{row.avenza}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Privacy & Next Steps Card */}
+        <section className="about-cta-panel surface-card">
+          <div className="about-cta-copy">
+            <span className="eyebrow-pill">
+              <Lock size={12} />
+              <span>Your Data Stays With You</span>
+            </span>
+            <h2>Everything runs locally in your browser.</h2>
+            <p>
+              Your assessment answers, profile updates, and bookmarked careers are stored on this device via LocalStorage. Explore freely as a guest or create a local demo account anytime. Note: salary bands in the catalog are sample illustrative benchmarks.
+            </p>
+          </div>
+          <div className="about-cta-actions">
+            <Link to="/career-discovery" className="btn btn-primary btn-lg">
+              <span>Start Assessment</span>
               <ArrowRight size={18} />
             </Link>
-            <Link to="/career-recommendations" className="btn btn-secondary">
-              <span>Explore All Careers</span>
+            <Link to="/career-recommendations" className="btn btn-secondary btn-lg">
+              <span>View Recommendations</span>
             </Link>
           </div>
-        </motion.section>
+        </section>
       </div>
-    </div>
-  )
-}
 
-export default About
+      <Footer />
+    </div>
+  );
+}
