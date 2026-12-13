@@ -31,11 +31,12 @@
 }
 
 .footer-logo-icon-wrap {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
-  background: linear-gradient(145deg, rgba(59, 130, 246, 0.22) 0%, rgba(15, 23, 42, 0.95) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.32);
+  background: linear-gradient(155deg, rgba(30, 58, 138, 0.28) 0%, rgba(10, 16, 32, 0.96) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 4px 14px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -43,9 +44,9 @@
 
 .footer-logo-text {
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: 1.04rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   color: var(--text-primary);
 }
 

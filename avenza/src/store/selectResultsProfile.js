@@ -1,19 +1,18 @@
-import { selectAssessmentComplete, selectDemo, selectProfile } from './appSlice';
+import { selectAssessmentComplete, selectLatestResults, selectProfile } from './appSlice';
 
-const sampleProfile = {
-  name: 'Aarav',
-  education: '12th',
-  stream: 'PCM',
-  marks: 88,
-  interests: ['Technology', 'Artificial Intelligence', 'Data Analysis', 'Mathematics'],
-  skills: ['Programming', 'Problem Solving', 'Analytical Thinking', 'Mathematics'],
-  priorities: ['High Salary', 'Innovation', 'Growth Opportunities'],
-  workPreferences: ['Building Things', 'Solving Complex Problems', 'Working With Technology', 'Working With Data'],
-  careerGoal: 'Technology',
-  entranceExam: 'JEE',
+// The results page can display three kinds of profile:
+//   1. the signed-in account profile / latest stored assessment
+//   2. a guest assessment preview held in memory
+//   3. the built-in sample profile triggered from the empty state
+export const selectResultsProfile = (state) => {
+  const latest = selectLatestResults(state);
+  if (latest?.profile) return latest.profile;
+  if (selectAssessmentComplete(state)) return selectProfile(state);
+  return null;
 };
 
-export const selectResultsProfile = (state) => {
-  if (selectAssessmentComplete(state)) return selectProfile(state);
-  return selectDemo(state) ? sampleProfile : null;
+export const selectResultsPayload = (state) => {
+  const latest = selectLatestResults(state);
+  if (!latest?.results?.length) return null;
+  return latest;
 };

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Compass, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Compass } from 'lucide-react';
 import { demoLoaded } from '../../store/appSlice';
 import './CTASection.css';
 
@@ -20,17 +20,14 @@ export default function CTASection() {
         >
           <div className="cta-ambient-glow" aria-hidden="true" />
           <div className="cta-inner">
-            <span className="eyebrow-pill">
-              <Sparkles size={12} />
-              <span>Ready to explore?</span>
-            </span>
+            <span className="section-kicker">Start Discovery</span>
 
             <h2 className="cta-title">
               Turn curiosity into a clear career plan.
             </h2>
 
             <p className="cta-text">
-              Complete the six-step assessment to generate personalized match scores, skill breakdowns, and sequenced roadmaps across 14 careers—completely free in your browser.
+              Complete the six-step assessment to generate personalized match scores, skill breakdowns, and sequenced roadmaps across a 60-career catalogue—free, with results saved to your account.
             </p>
 
             <div className="cta-action-row">

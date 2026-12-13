@@ -1,0 +1,26 @@
+{
+  "name": "avenza-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AVENZA REST API - Express + MySQL (mysql2) backend",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:check": "node src/scripts/db-check.js",
+    "test:api": "node scripts/api-smoke-test.mjs",
+    "test:ai": "node scripts/ai-unit-test.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^3.9.0",
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.15.3",
+    "zod": "^4.6.7"
+  }
+}

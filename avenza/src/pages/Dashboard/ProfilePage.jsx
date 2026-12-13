@@ -21,6 +21,9 @@ const ProfilePage = () => {
     skills: globalProfile?.skills || [],
     marks: globalProfile?.marks !== undefined ? globalProfile.marks : 75,
     careerGoal: globalProfile?.careerGoal || 'Technology',
+    entranceExam: globalProfile?.entranceExam || '',
+    priorities: globalProfile?.priorities || [],
+    workPreferences: globalProfile?.workPreferences || [],
   }));
 
   const [errors, setErrors] = useState({});
@@ -71,6 +74,9 @@ const ProfilePage = () => {
           name: localProfile.name.trim(),
           email: localProfile.email.trim(),
           marks: Number(localProfile.marks),
+          entranceExam: localProfile.entranceExam,
+          priorities: localProfile.priorities,
+          workPreferences: localProfile.workPreferences,
         })
       );
       setLocalProfile((previous) => ({ ...previous, email: '' }));
@@ -90,10 +96,7 @@ const ProfilePage = () => {
       transition={{ duration: 0.35 }}
     >
       <div className="dash-page-header surface-card">
-        <span className="eyebrow-pill">
-          <User size={12} />
-          <span>Profile &amp; Preferences</span>
-        </span>
+        <span className="section-kicker">Profile &amp; Preferences</span>
         <h1 className="dash-welcome-title">My Profile</h1>
         <p className="dash-welcome-sub">
           Update your identity, academic credentials, interests, and strengths. Changes immediately apply to career match scoring.
@@ -132,7 +135,7 @@ const ProfilePage = () => {
             </label>
 
             <label className="profile-field" htmlFor="profile-email">
-              <span className="field-label">Change Demo Email</span>
+              <span className="field-label">Update Account Email</span>
               <input
                 id="profile-email"
                 type="email"

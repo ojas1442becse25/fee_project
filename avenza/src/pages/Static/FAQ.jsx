@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, ChevronDown, HelpCircle, Search, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Search, X } from 'lucide-react';
 import useDocumentTitle from '../../hooks/useDocumentTitle';
 import Footer from '../../components/home/Footer';
 import './StaticPages.css';
@@ -111,13 +111,10 @@ export default function FAQ() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <span className="eyebrow-pill">
-            <HelpCircle size={13} />
-            <span>Help &amp; FAQ</span>
-          </span>
+          <span className="section-kicker">Help &amp; FAQ</span>
           <h1 className="static-hero-title">Frequently Asked Questions</h1>
           <p className="static-hero-sub">
-            Clear answers about how the career assessment, weighted match scores, roadmaps, and browser workspace operate.
+            Clear answers about how the career assessment, weighted match scores, roadmaps, and saved account workspace operate.
           </p>
         </motion.header>
 

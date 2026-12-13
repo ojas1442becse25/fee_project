@@ -287,3 +287,99 @@
   flex-wrap: wrap;
   margin-top: 1rem;
 }
+
+@media (max-width: 480px) {
+  .modal-overlay {
+    padding: 0.75rem;
+  }
+  .modal-card {
+    padding: 1.15rem;
+  }
+}
+
+/* Skeleton Loaders */
+@keyframes avenza-skeleton {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-card,
+.skeleton-row-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.skeleton-row-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.skeleton-row-card {
+  padding: 1.25rem;
+  border-radius: var(--radius-xl);
+}
+
+.skeleton-row-head,
+.skeleton-chip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.skeleton-chip-row {
+  justify-content: flex-start;
+  margin-top: auto;
+  padding-top: 0.55rem;
+}
+
+.skeleton-line,
+.skeleton-pill {
+  display: block;
+  border-radius: var(--radius-xs);
+  background: linear-gradient(
+    90deg,
+    rgba(30, 41, 59, 0.55) 25%,
+    rgba(56, 189, 248, 0.12) 50%,
+    rgba(30, 41, 59, 0.55) 75%
+  );
+  background-size: 200% 100%;
+  animation: avenza-skeleton 1.5s ease-in-out infinite;
+}
+
+.skeleton-line {
+  height: 12px;
+  width: 100%;
+}
+
+.skeleton-line.skeleton-title {
+  height: 20px;
+  width: 68%;
+}
+
+.skeleton-line.skeleton-medium {
+  width: 82%;
+}
+
+.skeleton-line.skeleton-short {
+  width: 42%;
+}
+
+.skeleton-line.skeleton-tiny {
+  width: 64px;
+}
+
+.skeleton-pill {
+  height: 22px;
+  width: 78px;
+  border-radius: var(--radius-full);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line,
+  .skeleton-pill {
+    animation: none;
+  }
+}

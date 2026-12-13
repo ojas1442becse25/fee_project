@@ -1,26 +1,26 @@
 import { configureStore } from '@reduxjs/toolkit';
 import app, { storageUnavailable } from './appSlice.js';
-import { loadBrowserState, writeBrowserState } from '../services/browserStorage.js';
+import { loadGuestState, writeGuestState } from '../services/guestStorage.js';
 
-export async function createAppStore() {
-  let stored;
+export function createAppStore() {
+  let guest = { draft: null, showDemo: false };
   try {
-    stored = await loadBrowserState();
+    guest = loadGuestState();
   } catch {
-    stored = app(undefined, storageUnavailable());
+    // Storage can be blocked in private windows; the app still works for this visit.
   }
+
   const store = configureStore({
     reducer: { app },
-    preloadedState: stored ? { app: stored } : undefined,
+    preloadedState: { app: { ...app(undefined, { type: '@@INIT' }), guest } },
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(
       ({ getState, dispatch }) => (next) => (action) => {
-        const previous = getState().app;
+        const before = getState().app.guest;
         const result = next(action);
-        const current = getState().app;
-        if (current !== previous && !storageUnavailable.match(action)) {
-          const { accounts, userId, workspaces } = current;
+        const after = getState().app.guest;
+        if (after !== before) {
           try {
-            writeBrowserState({ accounts, userId, workspaces });
+            writeGuestState(after);
           } catch {
             dispatch(storageUnavailable());
           }

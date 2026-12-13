@@ -5,15 +5,16 @@ import './Footer.css';
 
 const PLATFORM_LINKS = [
   { label: 'Career Assessment', to: '/career-discovery' },
+  { label: 'Career Explorer', to: '/careers' },
+  { label: 'Compare Careers', to: '/careers/compare' },
   { label: 'Career Results', to: '/career-recommendations' },
-  { label: 'Features & Engine', to: '/features' },
-  { label: 'Explore Disciplines', to: '/#career-library' },
 ];
 
 const RESOURCE_LINKS = [
-  { label: 'About AVENZA', to: '/about' },
-  { label: 'FAQ', to: '/faq' },
-  { label: 'Contact & Advising', to: '/contact' },
+  { label: 'Colleges Finder', to: '/colleges' },
+  { label: 'Entrance Exams', to: '/exams' },
+  { label: 'Scholarships', to: '/scholarships' },
+  { label: 'About & FAQ', to: '/faq' },
 ];
 
 const WORKSPACE_LINKS = [
@@ -40,7 +41,7 @@ export default function Footer() {
             </p>
             <div className="footer-status-pill">
               <span className="footer-status-dot" aria-hidden="true" />
-              <span>Client-side engine · 14 curated roadmaps</span>
+              <span>MySQL-backed catalogue · 60 career roadmaps</span>
             </div>
           </div>
 
@@ -89,10 +90,10 @@ export default function Footer() {
 
         <div className="footer-bottom">
           <p className="footer-copyright">
-            © 2026 AVENZA Career Discovery Platform. Local browser demo workspace.
+            © 2026 AVENZA Career Discovery Platform. All rights reserved.
           </p>
           <p className="footer-note">
-            Salary ranges &amp; growth metrics are sample catalog benchmarks for academic guidance.
+            Salary ranges, fees and growth metrics are illustrative sample data for academic guidance.
           </p>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { CheckCircle2, ExternalLink, Mail, MessageSquare, Send, Sparkles } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Mail, Send, Sparkles } from 'lucide-react';
 import FormField from '../../components/ui/FormField';
 import Button from '../../components/ui/Button';
 import useDocumentTitle from '../../hooks/useDocumentTitle';
@@ -77,10 +77,7 @@ export default function Contact() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <span className="eyebrow-pill">
-            <MessageSquare size={13} />
-            <span>Contact &amp; Advising</span>
-          </span>
+          <span className="section-kicker">Contact &amp; Advising</span>
           <h1 className="static-hero-title">Get in Touch</h1>
           <p className="static-hero-sub">
             Have a question about your assessment, career roadmap, or academic prerequisites? Prepare an email draft here and launch it directly in your mail app.
@@ -92,7 +89,7 @@ export default function Contact() {
             <span className="pane-tag">Direct Channels</span>
             <h2>Write to AVENZA</h2>
             <p className="contact-lead">
-              Because AVENZA currently runs entirely in your browser without a remote server, submitting this form prepares a clean pre-filled email draft for your default email client.
+              Submitting prepares a clean, pre-filled email draft you can review and send directly from your default email app.
             </p>
 
             <div className="contact-channel-list">

@@ -1,18 +1,30 @@
 # Dependencies
 node_modules/
-avenza/node_modules/
+**/node_modules/
 
-# Production build output
+# Production builds & coverage
 dist/
-avenza/dist/
 dist-ssr/
-avenza/dist-ssr/
+**/dist/
+**/dist-ssr/
+build/
+coverage/
 
-# Environment variables & secrets
+# Cache & temporary files
+.vite/
+**/.vite/
+.cache/
+.eslintcache
+tmp/
+temp/
+.tmp/
+
+# Environment variables & secrets (keep example templates)
 .env
-.env.local
-.env.*.local
+.env.*
 *.local
+!.env.example
+!**/.env.example
 
 # Logs
 *.log
@@ -20,8 +32,27 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+lerna-debug.log*
 
-# Editor & OS files
+# Browser / CLI testing artifacts
+playwright-report/
+test-results/
+test-artifacts/
+.lighthouseci/
+cookies.txt
+admin.txt
+DevToolsActivePort
+
+# Local database backups, archives & slide decks
+*.sql.bak
+*.sql.gz
+*_backup.sql
+*.dump
+*.zip
+*.pptx
+
+# IDE, assistant & OS files
+.agents/
 .vscode/*
 !.vscode/extensions.json
 .idea/
@@ -33,7 +64,6 @@ Thumbs.db
 *.sln
 *.sw?
 
-# Temporary / duplicate folders
+# Duplicate / temporary docs
 Fee project/
-CAREER_PATH_IMPROVEMENTS.md
 test-output.md

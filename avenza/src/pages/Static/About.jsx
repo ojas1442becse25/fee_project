@@ -1,18 +1,17 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
   BrainCircuit,
   CheckCircle2,
-  Compass,
   Layers,
-  Lock,
   Sliders,
   TrendingUp,
   XCircle,
 } from 'lucide-react';
 import useDocumentTitle from '../../hooks/useDocumentTitle';
-import { listCareers } from '../../services/careerService';
+import { fetchCareerStats, listCareers } from '../../services/careerService';
 import Footer from '../../components/home/Footer';
 import './About.css';
 
@@ -38,7 +37,7 @@ const PIPELINE_STAGES = [
   {
     stage: '04 · Trajectory',
     title: 'Actionable Career Roadmaps',
-    desc: 'Explore 4-stage milestone timelines, required tools and skills, illustrative salary bands, and bookmark favorites locally.',
+    desc: 'Explore 5-step milestone timelines, required tools and skills, illustrative salary bands, and bookmark favorites to your account.',
     icon: TrendingUp,
   },
 ];
@@ -57,18 +56,29 @@ const COMPARISON_ROWS = [
   {
     criterion: 'Pathway Depth',
     traditional: 'Brief job summaries disconnected from school and degree stages.',
-    avenza: '4-stage structured roadmaps from 10th/12th foundations to specialization.',
+    avenza: '5-step structured roadmaps from academic foundations to career entry.',
   },
   {
     criterion: 'Privacy & Access',
     traditional: 'Forced sign-up funnels, lead capture, or paywalled reports.',
-    avenza: '100% client-side computation in your browser with guest mode and local storage.',
+    avenza: 'Browse and preview results as a guest; create an account only to store progress on the server.',
   },
 ];
 
 export default function About() {
   useDocumentTitle('About | Avenza');
-  const careerCount = listCareers().length;
+  const [stats, setStats] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchCareerStats()
+      .then((data) => { if (active) setStats(data); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  const careerCount = stats?.careerCount ?? listCareers().length;
+  const roadmapStepCount = stats?.roadmapStepCount ?? null;
 
   return (
     <div className="about-page page-backdrop">
@@ -82,10 +92,7 @@ export default function About() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
         >
-          <span className="eyebrow-pill">
-            <Compass size={13} />
-            <span>About AVENZA</span>
-          </span>
+          <span className="section-kicker">About AVENZA</span>
 
           <h1 className="about-title">
             Replacing career guesswork with{' '}
@@ -93,14 +100,18 @@ export default function About() {
           </h1>
 
           <p className="about-subtitle">
-            Choosing a field after school shouldn&apos;t rely on hearsay or scattered forums. AVENZA connects what you genuinely enjoy and excel at with structured career pathways—right inside your browser.
+            Choosing a field after school shouldn&apos;t rely on hearsay or scattered forums. AVENZA connects what you genuinely enjoy and excel at with structured career pathways, then stores your plan in a secure account.
           </p>
 
           <div className="about-stats-strip">
             <div className="about-stat-tile surface-card">
               <strong>{careerCount}</strong>
-              <span>Curated Roadmaps</span>
-              <small>Tech, Medical, Design, Law &amp; Core</small>
+              <span>Career Roadmaps</span>
+              <small>
+                {roadmapStepCount
+                  ? `${roadmapStepCount} structured learning steps in MySQL`
+                  : 'MySQL-backed career catalogue'}
+              </small>
             </div>
             <div className="about-stat-tile surface-card">
               <strong>5</strong>
@@ -110,12 +121,12 @@ export default function About() {
             <div className="about-stat-tile surface-card">
               <strong>6</strong>
               <span>Assessment Steps</span>
-              <small>Auto-saved draft progress locally</small>
+              <small>Guest draft saved locally; results stored per account</small>
             </div>
             <div className="about-stat-tile surface-card">
               <strong>100%</strong>
-              <span>Client-Side Private</span>
-              <small>Guest exploration or local demo workspace</small>
+              <span>Server-Verified</span>
+              <small>Protected sessions, encrypted credentials &amp; role-based access</small>
             </div>
           </div>
         </motion.header>
@@ -123,7 +134,7 @@ export default function About() {
         {/* Visual Methodology Pipeline */}
         <section className="about-section" aria-labelledby="pipeline-heading">
           <div className="about-section-head">
-            <span className="eyebrow-pill">How Decisions Are Formed</span>
+            <span className="section-kicker">How Decisions Are Formed</span>
             <h2 id="pipeline-heading">Inside the AVENZA Intelligence Pipeline</h2>
             <p>
               Instead of locking students into static buckets, every recommendation is synthesized from five transparent inputs.
@@ -159,7 +170,7 @@ export default function About() {
         {/* Comparison Matrix */}
         <section className="about-section" aria-labelledby="comparison-heading">
           <div className="about-section-head">
-            <span className="eyebrow-pill">Why It Matters</span>
+            <span className="section-kicker">Why It Matters</span>
             <h2 id="comparison-heading">Built for Students, Not Lead Funnels</h2>
           </div>
 
@@ -188,13 +199,11 @@ export default function About() {
         {/* Privacy & Next Steps Card */}
         <section className="about-cta-panel surface-card">
           <div className="about-cta-copy">
-            <span className="eyebrow-pill">
-              <Lock size={12} />
-              <span>Your Data Stays With You</span>
-            </span>
-            <h2>Everything runs locally in your browser.</h2>
+            <span className="section-kicker">Account Security</span>
+            <h2>Your plan is stored securely in your account.</h2>
             <p>
-              Your assessment answers, profile updates, and bookmarked careers are stored on this device via LocalStorage. Explore freely as a guest or create a local demo account anytime. Note: salary bands in the catalog are sample illustrative benchmarks.
+              Assessment answers, profile updates, and bookmarked careers remain synced to your account across devices instead of sitting only in one browser.
+              Salary ranges in the catalogue are illustrative benchmarks, not verified offers.
             </p>
           </div>
           <div className="about-cta-actions">

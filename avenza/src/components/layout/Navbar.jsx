@@ -13,6 +13,14 @@ import {
   Compass,
   BarChart3,
   Layers,
+  GitCompare,
+  School,
+  GraduationCap,
+  Award,
+  Bot,
+  Info,
+  HelpCircle,
+  Mail,
 } from 'lucide-react';
 import useAuth from '../../hooks/useAuth';
 import useSavedCareers from '../../hooks/useSavedCareers';
@@ -21,8 +29,6 @@ import './Navbar.css';
 
 const NAV_LINKS = [
   { name: 'Home', path: '/' },
-  { name: 'About', path: '/about' },
-  { name: 'Features', path: '/features' },
   {
     name: 'Discover',
     path: '/career-discovery',
@@ -40,21 +46,81 @@ const NAV_LINKS = [
         icon: BarChart3,
       },
       {
-        name: 'Career Roadmaps',
-        desc: 'Browse 14 curated trajectories',
-        path: '/#career-library',
+        name: 'Career Explorer',
+        desc: 'Search all 60 career roadmaps',
+        path: '/careers',
         icon: Layers,
+      },
+      {
+        name: 'Compare Careers',
+        desc: 'Up to three pathways side by side',
+        path: '/careers/compare',
+        icon: GitCompare,
+      },
+      {
+        name: 'AI Career Counsellor',
+        desc: 'Grounded guidance powered by Gemini',
+        path: '/ai-counsellor',
+        icon: Bot,
       },
     ],
   },
-  { name: 'FAQ', path: '/faq' },
-  { name: 'Contact', path: '/contact' },
+  {
+    name: 'Explore',
+    path: '/colleges',
+    children: [
+      {
+        name: 'Colleges',
+        desc: 'Filter by state, type and fee',
+        path: '/colleges',
+        icon: School,
+      },
+      {
+        name: 'Entrance Exams',
+        desc: 'Every exam linked to careers',
+        path: '/exams',
+        icon: GraduationCap,
+      },
+      {
+        name: 'Scholarships',
+        desc: 'Save funding opportunities',
+        path: '/scholarships',
+        icon: Award,
+      },
+    ],
+  },
+  { name: 'Features', path: '/features' },
+  {
+    name: 'About',
+    path: '/about',
+    children: [
+      {
+        name: 'About AVENZA',
+        desc: 'How match scoring and roadmaps work',
+        path: '/about',
+        icon: Info,
+      },
+      {
+        name: 'Help & FAQ',
+        desc: 'Common student & evaluation questions',
+        path: '/faq',
+        icon: HelpCircle,
+      },
+      {
+        name: 'Contact',
+        desc: 'Reach platform support & advising',
+        path: '/contact',
+        icon: Mail,
+      },
+    ],
+  },
 ];
 
 function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
+  const [hoveredNav, setHoveredNav] = useState(null);
   const { user, logout } = useAuth();
   const { savedCount } = useSavedCareers();
   const location = useLocation();
@@ -161,13 +227,26 @@ function Navbar() {
             <span className="logo-text">AVENZA</span>
           </NavLink>
 
-          <nav className="navbar-links" aria-label="Main navigation">
-            {NAV_LINKS.map((link) =>
-              link.children ? (
+          <nav
+            className="navbar-links"
+            aria-label="Main navigation"
+            onMouseLeave={() => setHoveredNav(null)}
+          >
+            {NAV_LINKS.map((link) => {
+              const isItemActive = link.children
+                ? link.children.some((c) => c.path === location.pathname)
+                  || (link.name === 'Discover' && location.pathname.startsWith('/career'))
+                : (link.path === '/' ? location.pathname === '/' : location.pathname === link.path);
+              const showPill = hoveredNav ? hoveredNav === link.name : isItemActive;
+
+              return link.children ? (
                 <div
                   key={link.path}
                   className="nav-dropdown-wrapper"
-                  onMouseEnter={() => setActiveDropdown(link.name)}
+                  onMouseEnter={() => {
+                    setHoveredNav(link.name);
+                    setActiveDropdown(link.name);
+                  }}
                   onMouseLeave={() => setActiveDropdown(null)}
                   onBlur={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -183,16 +262,19 @@ function Navbar() {
                 >
                   <button
                     type="button"
-                    className={`nav-link nav-dropdown-trigger${
-                      link.children.some((c) => c.path === location.pathname) ||
-                      location.pathname.startsWith('/career')
-                        ? ' nav-link-active'
-                        : ''
-                    }`}
+                    className={`nav-link nav-dropdown-trigger${isItemActive ? ' nav-link-active' : ''}`}
                     aria-expanded={activeDropdown === link.name}
                     onClick={() => handleDropdownToggle(link.name)}
                   >
-                    <span>{link.name}</span>
+                    {showPill && (
+                      <motion.span
+                        layoutId="navbar-active-pill"
+                        className="nav-pill-bg"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="nav-link-text">{link.name}</span>
                     <ChevronDown
                       size={14}
                       className={`dropdown-chevron${activeDropdown === link.name ? ' open' : ''}`}
@@ -202,9 +284,9 @@ function Navbar() {
                     {activeDropdown === link.name && (
                       <motion.div
                         className="nav-dropdown-panel"
-                        initial={{ opacity: 0, y: 8, scale: 0.97 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                        initial={{ opacity: 0, x: '-50%', y: 8, scale: 0.97 }}
+                        animate={{ opacity: 1, x: '-50%', y: 0, scale: 1 }}
+                        exit={{ opacity: 0, x: '-50%', y: 6, scale: 0.97 }}
                         transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                       >
                         {link.children.map((child) => {
@@ -241,12 +323,24 @@ function Navbar() {
                   className={({ isActive }) =>
                     isActive ? 'nav-link nav-link-active' : 'nav-link'
                   }
+                  onMouseEnter={() => {
+                    setHoveredNav(link.name);
+                    setActiveDropdown(null);
+                  }}
                   end={link.path === '/'}
                 >
-                  {link.name}
+                  {showPill && (
+                    <motion.span
+                      layoutId="navbar-active-pill"
+                      className="nav-pill-bg"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="nav-link-text">{link.name}</span>
                 </NavLink>
-              )
-            )}
+              );
+            })}
           </nav>
 
           <div className="navbar-actions">

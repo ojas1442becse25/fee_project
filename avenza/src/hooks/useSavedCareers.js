@@ -1,55 +1,66 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
-import { listCareers } from '../services/careerService';
-import { getAllRecommendations } from '../services/recommendationService';
-import { bookmarkToggled, bookmarksCleared, selectProfile, selectSaved } from '../store/appSlice';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  clearSavedCareers,
+  removeSavedCareer,
+  saveCareer,
+  selectIsAuthenticated,
+  selectSaved,
+} from '../store/appSlice';
 
-const safeArray = (value) => (Array.isArray(value) ? value : []);
-
-// Saved entries store only normalized ids/scores. Match percentages are
-// recomputed from the current profile so edits immediately refresh the
-// shortlist instead of leaving stale scores behind.
-const selectSavedCareers = createSelector([selectSaved, selectProfile], (entries, profile) => {
-  const liveMatches = profile ? getAllRecommendations(profile) : [];
-  const matchesById = new Map(liveMatches.map((career) => [career.id, career]));
-  const careers = safeArray(listCareers());
-
-  return safeArray(entries).flatMap((entry) => {
-    const career = careers.find(({ id }) => id === entry?.id);
-    if (!career) return [];
-
-    const live = matchesById.get(career.id);
-    if (live) {
-      return [{
-        ...career,
-        matchScore: live.matchScore,
-        matchDetails: live.matchDetails,
-        matchReasons: live.matchReasons,
-        personalReason: live.personalReason,
-      }];
-    }
-
-    return [{ ...career, ...entry }];
-  });
-});
-
+/**
+ * Saved careers are owned by the server. This hook keeps the existing
+ * component contract (`savedCareers`, `isSaved`, `toggleSave`) while the
+ * persistence layer is now MySQL through the REST API.
+ */
 export default function useSavedCareers() {
   const dispatch = useDispatch();
-  const savedCareers = useSelector(selectSavedCareers);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const savedCareers = useSelector(selectSaved);
+  const isAuthenticated = useSelector(selectIsAuthenticated);
 
-  const toggleSave = useCallback((career) => {
-    if (!career?.id) return;
-    dispatch(bookmarkToggled(career));
-  }, [dispatch]);
+  const savedIds = useMemo(
+    () => new Set(savedCareers.map((career) => career.id ?? career.slug)),
+    [savedCareers]
+  );
 
-  const clearSaved = useCallback(() => dispatch(bookmarksCleared()), [dispatch]);
+  const requireAccount = useCallback(() => {
+    navigate('/login', { replace: false, state: { from: location } });
+  }, [location, navigate]);
+
+  const isSaved = useCallback(
+    (id) => savedIds.has(id),
+    [savedIds]
+  );
+
+  const toggleSave = useCallback(async (career) => {
+    if (!isAuthenticated) {
+      requireAccount();
+      return;
+    }
+    const id = career?.id ?? career?.slug;
+    if (!id) return;
+    if (savedIds.has(id)) {
+      await dispatch(removeSavedCareer(career));
+    } else {
+      await dispatch(saveCareer(career));
+    }
+  }, [dispatch, isAuthenticated, requireAccount, savedIds]);
+
+  const clearSaved = useCallback(async () => {
+    if (!isAuthenticated) return;
+    await dispatch(clearSavedCareers());
+  }, [dispatch, isAuthenticated]);
 
   return {
     savedCareers,
     savedCount: savedCareers.length,
-    isSaved: (id) => savedCareers.some((career) => career.id === id),
+    savedIds,
+    isSaved,
     toggleSave,
     clearSaved,
+    isAuthenticated,
   };
 }

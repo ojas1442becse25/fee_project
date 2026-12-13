@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { Sparkles, Check, User, GraduationCap, Compass, ArrowRight } from 'lucide-react';
 import Button from '../ui/Button';
 
-const ProfileSummary = ({ formData, onSubmit }) => {
+const ProfileSummary = ({ formData, onSubmit, submitting = false }) => {
   const selectedInterests = formData.interests || [];
   const selectedSkills = formData.skills || [];
   const selectedPriorities = formData.priorities || [];
@@ -104,10 +104,11 @@ const ProfileSummary = ({ formData, onSubmit }) => {
           size="lg"
           className="btn-glow"
           onClick={onSubmit}
+          disabled={submitting}
           icon={Sparkles}
           trailingIcon={ArrowRight}
         >
-          Find My Career Matches
+          {submitting ? 'Calculating Matches…' : 'Find My Career Matches'}
         </Button>
       </div>
     </div>

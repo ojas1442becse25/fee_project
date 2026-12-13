@@ -157,6 +157,9 @@
   display: block;
   font-size: 0.74rem;
   color: var(--text-subtle);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sidebar-logout {

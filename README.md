@@ -1,149 +1,192 @@
-# AVENZA — Intelligent Career Discovery & Recommendation Platform
+# AVENZA — Career Discovery & Pathway Intelligence
 
-> **Frontend Engineering-II Project Evaluation-II**  
-> An interactive React single-page application engineered to help students and early professionals discover, evaluate, and navigate optimal career pathways backed by intelligent multi-factor matching.
+AVENZA is a full-stack career discovery and educational pathway planning platform built with **React 19 + Vite**, **Redux Toolkit**, **Express.js**, **MySQL 8 (`mysql2`)**, and **Google Gemini AI**. It combines a deterministic 100-point career matching engine with relational MySQL persistence, structured learning roadmaps, institutional & scholarship directories, financial planning, an admin console, and grounded AI career guidance.
 
----
-
-## 🌟 Project Overview
-
-**AVENZA** helps students explore 14 career roadmaps. The assessment calculates match scores from academic stream, marks, interests, strengths, and career goals.
-
-### Key Capabilities
-- **3D Career Intelligence Galaxy**: A dedicated Three.js WebGL visualization featuring autonomous orbital motion, 4 angled orbital rings, 6 orbiting career discipline nodes, and a subtle pointer-following hover tilt.
-- **Guided Career Discovery Wizard**: A 6-step assessment capturing academic background, cognitive strengths, domains of interest, and career goals.
-- **Multi-Factor Recommendation Engine**: A transparent, weighted matching algorithm (`careerMatcher.js`) scoring careers across Stream (25%), Interests (25%), Skills (25%), Goal & Preferences (15%), and Marks (10%). Priorities, work style, and entrance exam feed the 15-point goal factor; Class 10/11 marks receive an early-stage allowance.
-- **Dynamic Career Trajectory Pages**: Individual career roadmaps, salary bands, difficulty ratings, required skills, and personalized "Why this matches you" insights.
-- **Client-Side Authentication & Dashboard**: Protected dashboard with overview analytics, editable user profile, and bookmarked career management synced to `localStorage`.
+> **Illustrative Data Notice:** Sample salary ranges, college fees, eligibility notes, and demonstration scholarships are illustrative academic data labeled transparently in the UI. Always verify live admissions, exam dates, fees, and financial aid on official portals.
 
 ---
 
-## 🛠️ Technology Stack
+## Core Features
 
-| Layer | Technology | Purpose |
-|---|---|---|
-| **Core Framework** | **React 19** (`^19.2.8`) | Modern functional component architecture & hooks |
-| **Build Tool** | **Vite 8** (`^8.2.2`) | Ultra-fast HMR and optimized production bundling |
-| **Routing** | **React Router v7** (`^7.18.3`) | Declarative client-side routing, nested routes, dynamic slugs, protected guards |
-| **3D Graphics** | **Three.js** (`^0.186.1`) | Dedicated WebGL 3D scene (geometries, shaders, orbital physics, particle systems) |
-| **Animations** | **Framer Motion** (`^13.2.0`) | Smooth UI transitions, route transitions, and micro-interactions |
-| **Icons** | **Lucide React** (`^1.42.0`) | Modern, consistent iconography |
-| **Styling** | **Vanilla CSS3** | Custom design system with CSS custom properties, flexbox, CSS Grid, glassmorphism |
-| **State Management** | **Redux Toolkit and React Redux** | Demo session, profiles, assessments, and saved careers |
+- **Interactive Career Discovery (6 Steps):** Captures education stage, academic stream (`PCM`, `PCB`, `Commerce`, `Arts`, `Other`), marks, interests, core strengths, career goals, and priorities with guest draft persistence.
+- **Transparent 100-Point Recommendation Engine:** Scores every career deterministically across Stream (`25`), Interests (`25`), Skills (`25`), Goal & Preferences (`15`), and Marks (`10`) with factor-level explanations and frozen historical snapshots (`Assessment History`).
+- **60-Career Explorer & Interactive 3D Galaxy:** Search, filter by category/stream/growth/marks, sort, paginate, inspect detailed roadmaps, and explore pathways around an autonomous Three.js career galaxy.
+- **Career Comparison & Career Switching:** Compare up to three careers side by side, analyze transferable vs. missing skills across target paths or custom skill sets, and discover backup options via relational MySQL skill mappings.
+- **Learning Roadmaps & Progress Tracking:** Interactive 5-stage study timelines (`300` seeded milestone steps) with MySQL persistence across sessions, plus saved personalized AI study schedules.
+- **College Finder, Entrance Exams & Scholarships:** Filter relational catalogues linking Indian entrance exams (`JEE`, `NEET`, `CUET`, `CLAT`, `CAT`, `GATE`, etc.), courses, colleges, and scholarships with user bookmarks.
+- **Education Budget Planner:** Multi-year tuition, hostel, travel, books, living expense, and scholarship deductions powered by MySQL aggregation and stored functions.
+- **Gemini AI Integration (Server-Side Only):** AI Career Counsellor (`/ai-counsellor`) with MySQL conversation persistence, *Explain My Match*, *AI Career Insights*, *AI Roadmap Generator*, *AI Comparison Summary*, and *AI Switch Guidance*—with grounded database fallbacks whenever `GEMINI_API_KEY` is unset.
+- **Role-Protected Admin Console (`/dashboard/admin`):** Server-verified CRUD across careers, categories, skills, courses, roadmaps, colleges, exams, and scholarships, backed by MySQL trigger audit logs and summary statistics.
 
 ---
 
-## 🚀 Quick Start & Run Instructions
+## Technology Stack
 
-### Prerequisites
-- Node.js 20.19+ on the 20.x line, or 22.12+
-- npm (v9.0.0 or higher)
+| Layer | Technologies |
+|---|---|
+| **Frontend** | React 19, Vite 8, React Router DOM 7, Redux Toolkit 2, React Redux 9, Framer Motion, Three.js, Lucide React, CSS3, Native Fetch API |
+| **Backend** | Node.js, Express 5, `mysql2` (native parameterized SQL, no ORM), `bcrypt`, `jsonwebtoken` (HttpOnly cookies), `cookie-parser`, `cors`, `dotenv`, `@google/genai`, `zod` |
+| **Database** | MySQL 8 (`avenza_db` — normalized relational schema up to 3NF, views, stored functions, IN/OUT/INOUT/cursor procedures, triggers, ACID transactions, indexes) |
 
-### Setup & Launch
-```bash
-# 1. Navigate to the app directory
-cd avenza
+---
 
-# 2. Install dependencies
-npm install
+## System Architecture
 
-# 3. Start development server (runs with hot reload)
-npm run dev
-
-# 4. Production build validation
-npm run build
-
-# 5. Code quality / lint check
-npm run lint
+```text
+React + Vite Frontend (:5173)
+   │  Native Fetch API (/api proxy, HttpOnly cookie session)
+   ▼
+Express REST API (:5000)
+   │  CORS & Origin Guard → Auth / Role Middleware → Controllers → Services → Repositories
+   ├───────────────────────────────────┐
+   ▼                                   ▼
+MySQL 8 (avenza_db)            Google Gemini API (@google/genai)
+(mysql2 connection pool,       (server-side only via GEMINI_API_KEY,
+ views, procs, triggers,        Zod schema validation + offline
+ transactions, EXPLAIN)         database fallback)
 ```
 
-The application will be accessible at `http://localhost:5173` (or the next available port shown in your terminal).
+---
+
+## Project Folder Structure
+
+```text
+├─ avenza/                       # React + Vite frontend
+│  ├─ public/                    # Static assets (favicon.svg)
+│  ├─ src/
+│  │  ├─ components/             # UI primitives, AI panels, layout, galaxy & home sections
+│  │  ├─ data/                   # Assessment options & offline fallback data
+│  │  ├─ hooks/                  # Custom hooks (useAuth, useCareerAssessment, useSavedCareers, useAiAction)
+│  │  ├─ pages/                  # Route pages (Home, Discovery, Results, Explorer, Compare, Details, Dashboard, Admin, AI Counsellor)
+│  │  ├─ services/               # Native Fetch API wrapper & helpers
+│  │  ├─ store/                  # Redux Toolkit store & appSlice
+│  │  └─ styles/                 # Design tokens & shared styles
+│  ├─ eslint.config.js
+│  ├─ vite.config.js
+│  └─ package.json
+├─ server/                       # Express REST API & tests
+│  ├─ scripts/                   # Automated AI unit tests & full-stack API smoke suite
+│  ├─ src/
+│  │  ├─ config/                 # Env loader & mysql2 connection pool
+│  │  ├─ controllers/            # HTTP request handlers
+│  │  ├─ middleware/             # Auth, role checks, origin guard, rate limiters, error handling
+│  │  ├─ repositories/           # Parameterized SQL queries & transaction helpers
+│  │  ├─ routes/                 # Modular REST routers
+│  │  ├─ services/               # Scoring, domain logic, Gemini client & AI counsellor service
+│  │  └─ utils/                  # Zod validators & HTTP errors
+│  ├─ .env.example               # Environment variable template (safe placeholders)
+│  └─ package.json
+├─ database/                     # Hand-written MySQL 8 scripts & ER documentation
+│  ├─ 01_schema.sql              # Core tables, keys, constraints
+│  ├─ 02_seed_data.sql           # 60 careers, 300 steps, colleges, exams, scholarships
+│  ├─ 03_views.sql               # Relational summary views
+│  ├─ 04_functions.sql           # Stored functions
+│  ├─ 05_procedures.sql          # Stored procedures (IN/OUT/INOUT & cursor report)
+│  ├─ 06_triggers.sql            # Audit log & business-rule validation triggers
+│  ├─ 07_indexes.sql             # Query optimization indexes
+│  ├─ 08_viva_queries.sql        # Comprehensive SQL demonstration queries
+│  ├─ 09_transaction_demo.sql    # Transaction & rollback demonstration
+│  ├─ 10_ai_migration.sql        # Incremental migration for AI conversations & roadmaps
+│  ├─ seed/                      # Seed generator scripts
+│  └─ README.md                  # Database ER diagram, normalization & SQL guide
+├─ docs/
+│  └─ API.md                     # REST API endpoint specification
+├─ FEE_VIVA_GUIDE.md             # Frontend Engineering-II viva reference
+├─ DBMS_VIVA_GUIDE.md            # Database Management Systems viva reference
+├─ FINAL_DEMO_GUIDE.md           # Evaluation demonstration walkthrough
+├─ FINAL_TESTING_GUIDE.md        # Step-by-step manual & browser verification guide
+├─ FINAL_TESTING_REPORT.md       # Detailed automated/database/browser test report
+└─ .gitignore
+```
 
 ---
 
-## 🗺️ Complete Route Tree
+## Setup & Installation
 
-| Route | Component | Access | Description |
-|---|---|---|---|
-| `/` | `Home` | Public | Editorial landing page with 3D Career Galaxy, platform statistics, bento features |
-| `/about` | `About` | Public | Platform mission, core philosophy, and intelligent matching principles |
-| `/features` | `Features` | Public | Interactive breakdown of the recommendation engine and roadmaps |
-| `/contact` | `Contact` | Public | Validated form that prepares an email draft |
-| `/faq` | `FAQ` | Public | Searchable accordion answering common career discovery queries |
-| `/career-discovery` | `CareerDiscovery` | Public | 6-step assessment wizard with auto-saved progress |
-| `/career-recommendations` | `CareerResultsPage` | Public | Ranked career matches, match percentages, and personalized match criteria |
-| `/career/:careerSlug` | `CareerDetails` | Public | Dynamic route displaying complete career graph, roadmap, CTC, and required skills |
-| `/login` | `Login` | Public | Client-side authentication (Sign In & Sign Up) with input validation |
-| `/dashboard` | `DashboardLayout` | **Protected** | Nested dashboard parent layout with sidebar navigation |
-| `/dashboard` (index) | `DashboardHome` | **Protected** | Welcome overview, saved count, active journey stats |
-| `/dashboard/profile` | `ProfilePage` | **Protected** | Editable user profile syncing with assessment data |
-| `/dashboard/saved-careers`| `SavedCareers` | **Protected** | Bookmarked career paths with direct detail navigation and removal |
-| `*` | `NotFound` | Public | Custom 404 fallback page with recovery navigation |
+### 1. MySQL Database Setup (`avenza_db`)
+Requires **MySQL 8.0.16+** (`CHECK` constraints). Run scripts `01` through `10` in strict dependency order:
 
----
+```powershell
+# PowerShell example (run from repository root)
+$mysql = "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe"
+$db = "D:\Fee project\database"
+foreach ($f in @('01_schema.sql','02_seed_data.sql','03_views.sql','04_functions.sql',
+                 '05_procedures.sql','06_triggers.sql','07_indexes.sql',
+                 '08_viva_queries.sql','09_transaction_demo.sql','10_ai_migration.sql')) {
+  cmd /c "`"$mysql`" -u root -p --default-character-set=utf8mb4 < `"$db\$f`""
+}
+```
 
-## State and data services
+macOS/Linux:
+```bash
+for f in database/*.sql; do mysql -u root -p --default-character-set=utf8mb4 < "$f"; done
+```
 
-- `avenza/src/store/` manages the demo session and independent workspaces for accounts and guests. The storage adapter restores browser state before routes render, sanitizes malformed saved data, and merges guest progress into an account on sign-in.
-- `avenza/src/services/` contains the browser persistence adapter, PBKDF2 demo credential handling, assessment/profile validation, normalized bookmark helpers, the recommendation wrapper, JSON career catalog access, and the external quote request. These are intentionally thin so REST/MySQL replacements can preserve the same UI contracts.
-- When deployed, configure the host to serve `index.html` for routes such as `/career/software-engineer` and `/dashboard/profile` (Vite preview does this automatically).
+> See [`database/README.md`](database/README.md) for ER diagrams, normalization proofs, and local demonstration user setup.
 
-## 🎓 Frontend Engineering-II Syllabus Concept Map
+### 2. Backend Setup (`server/`)
 
-Every core syllabus requirement is genuinely implemented in the production code:
+```powershell
+cd server
+npm install
+Copy-Item .env.example .env
+# Edit server/.env with your local MySQL password, a strong JWT_SECRET, and optional GEMINI_API_KEY
+npm run db:check
+npm start          # Starts Express API on http://127.0.0.1:5000
+```
 
-| # | Syllabus Requirement | Practical Implementation in AVENZA | Target File(s) |
-|---|---|---|---|
-| **1** | **Component Architecture** | Modular, reusable hierarchy across layout, UI, career, and pages | `src/components/**`, `src/pages/**` |
-| **2** | **JSX & Rendering** | Semantic markup with dynamic expressions and inline conditional rendering | All `.jsx` files |
-| **3** | **Props & Data Flow** | Unidirectional data flow from parents into specialized presentation children | `CareerCard.jsx`, `OptionCard.jsx` |
-| **4** | **useState** | Local UI states (mobile toggle, form values, comparison selection, field errors) | `CareerDiscovery.jsx`, `Navbar.jsx`, `Login.jsx` |
-| **5** | **useEffect** | Side effects (document title, localStorage sync, window resize, cleanup timers) | `useDocumentTitle.js`, `CareerGalaxy3D.jsx` |
-| **6** | **useRef** | Direct canvas binding for Three.js, autofocus on step change, scroll triggers | `CareerGalaxy3D.jsx`, `CareerDiscovery.jsx` |
-| **7** | **useMemo** | Expensive computations (weighted career match calculation, filtered categories, live saved-career rescoring) | `CareerResultsPage.jsx`, `CareerDetails.jsx`, `useSavedCareers.js` |
-| **8** | **useCallback** | Referential stability for handlers passed through props to prevent re-renders | `useCareerAssessment.js`, `Navbar.jsx` |
-| **9** | **Lists & Keys** | Dynamic iteration with deterministic unique keys across grids and roadmaps | `CareerCategories.jsx`, `CareerDetails.jsx` |
-| **10** | **Form Handling** | Multi-step wizard, controlled inputs, validation messages, instant error feedback | `AcademicBgStep.jsx`, `Login.jsx` |
-| **11** | **Redux Toolkit** | Shared state via Provider, reducers, dispatch and selectors | `store/appSlice.js`, `main.jsx` |
-| **12** | **Custom Hooks** | Encapsulated reusable state logic (`useCareerAssessment`, `useSavedCareers`, `useAuth`, `useDocumentTitle`) | `src/hooks/*.js` |
-| **13** | **React Router v7** | Single Page Application navigation, nested layouts, index routes, redirects | `App.jsx`, `MainLayout.jsx` |
-| **14** | **Dynamic Routes** | Parameterized routing using `useParams()` to fetch career graph by slug | `CareerDetails.jsx` (`/career/:careerSlug`) |
-| **15** | **Protected Routes** | Auth guard wrapper redirecting unauthenticated users to login with state redirect | `ProtectedRoute.jsx` |
-| **16** | **Async / Feedback** | Loading, error, retry, fallback and empty states for the quote API and saved/results pages | `CareerInsight.jsx`, `SavedCareers.jsx`, `CareerResultsPage.jsx` |
+#### Required & Optional Environment Variables (`server/.env`)
 
----
+Never commit `.env` files or real credentials. Use [`server/.env.example`](server/.env.example) as your template:
 
-## 🌌 3D Career Galaxy Design Highlights
+| Variable | Example Placeholder | Purpose |
+|---|---|---|
+| `NODE_ENV` | `development` | Environment mode (`development` or `production`) |
+| `PORT` | `5000` | Express HTTP port |
+| `DB_HOST` | `127.0.0.1` | MySQL host |
+| `DB_PORT` | `3306` | MySQL port |
+| `DB_USER` | `root` | MySQL username |
+| `DB_PASSWORD` | `<your_mysql_password>` | MySQL password (keep private) |
+| `DB_NAME` | `avenza_db` | Target MySQL schema |
+| `JWT_SECRET` | `<long_random_secret>` | Secret for signing HttpOnly JWT session cookies |
+| `CLIENT_ORIGIN` | `http://127.0.0.1:5173,http://localhost:5173` | Comma-separated allowed browser origins |
+| `GEMINI_API_KEY` | `<optional_google_gemini_key>` | Google Gemini API key (backend only; blank triggers safe fallback mode) |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Configurable Gemini model ID |
 
-The right-side hero visual is an independent **Three.js** component ([CareerGalaxy3D.jsx](file:///d:/Fee%20project/avenza/src/components/home/CareerGalaxy3D.jsx)):
-- **Central Luminous Core**: Multi-layered celestial core with a solid glowing sphere (`MeshStandardMaterial`), counter-rotating holographic geodesic shell, and atmospheric aura.
-- **4 Orbital Rings**: Distinct geometric rings tilted at realistic 3D angles, each featuring an orbital energy beacon continuously circling its path.
-- **6 Career Nodes**: `AI & ML`, `CLOUD / DEV`, `DATA`, `DESIGN`, `CYBER`, and `FINTECH` orbiting on independent planes.
-- **Subtle Pointer Tilt**: An outer wrapper applies a smooth 3–5° tilt and restrained shift in the direction of the mouse, smoothly returning to center on exit.
-- **Responsive Containment**: Dynamic camera frustum scaling ensures zero clipping or boundary overflow on desktop, tablet, and mobile.
+### 3. Frontend Setup (`avenza/`)
 
----
+```powershell
+cd avenza
+npm install
+npm run dev        # Starts Vite dev server on http://localhost:5173
+```
 
-## 🔒 Limitations & Honest Technical Disclosures
-
-- **Demo accounts** use browser storage and work on HTTPS or localhost. Use fictional addresses and demo passwords. Career data is scoped to each account on that browser.
-- **Recommendations** use deterministic fixed rules in `careerMatcher.js` (including priorities, work style, and entrance-exam relevance) and the bundled career catalog. Salary ranges and growth outlooks are sample data.
-- **Contact** prepares a draft for the visitor’s email app. Daily Career Inspiration uses a public quote endpoint and shows offline quotes if the request fails.
+The Vite dev server proxies `/api` requests cleanly to `http://127.0.0.1:5000`, keeping HttpOnly session cookies same-origin in local development.
 
 ---
 
-## ✅ Verification Performed
+## Verification Commands
 
-- `npm run lint` — passes with no ESLint errors.
-- `npm run build` — production bundle succeeds (2,345 modules).
-- Runtime flows exercised in the in-app browser: registration, duplicate-email rejection, wrong-password rejection, valid sign-in, persistent session, sign-out, protected-route redirect, guest progress merged into an existing account, 6-step assessment with resume-after-refresh, different profiles producing different top matches, duplicate-free multi-select taps, saving/removing careers, live saved-score refresh after a profile edit, dashboard real-data cards, profile validation, career search/filter, direct career URLs, result refresh, 404 routes, and the quote API fallback.
-- Responsive checks at a 390 × 844 iframe viewport found no horizontal overflow on Home, Recommendations, Discovery, Career Details, Dashboard, Profile, or Saved Careers, and the mobile navigation control was present.
-- Production `vite preview` served the built app and direct route URLs (`/career/doctor`, `/dashboard/saved-careers`) correctly, with no console errors.
+```powershell
+# Frontend lint & production build
+cd avenza
+npm run lint
+npm run build
+
+# Backend MySQL connection, AI unit tests & full API smoke suite (ensure backend is running on :5000)
+cd server
+npm run db:check
+npm run test:ai
+npm run test:api
+```
 
 ---
 
-## 👥 Authors & Academic Context
+## Additional Documentation
 
-- **Project**: AVENZA Career Discovery & Recommendation Platform
-- **Course**: Frontend Engineering-II (FEE-II)
-- **Evaluation**: Project Evaluation-II
+- **API Reference:** [`docs/API.md`](docs/API.md)
+- **Database & SQL Architecture:** [`database/README.md`](database/README.md)
+- **FEE-II Viva Guide:** [`FEE_VIVA_GUIDE.md`](FEE_VIVA_GUIDE.md)
+- **DBMS Viva Guide:** [`DBMS_VIVA_GUIDE.md`](DBMS_VIVA_GUIDE.md)
+- **Evaluation Demo Script:** [`FINAL_DEMO_GUIDE.md`](FINAL_DEMO_GUIDE.md)
+- **Manual Testing Checklist & Report:** [`FINAL_TESTING_GUIDE.md`](FINAL_TESTING_GUIDE.md) · [`FINAL_TESTING_REPORT.md`](FINAL_TESTING_REPORT.md)

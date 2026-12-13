@@ -21,7 +21,7 @@ const NotFound = ({ message }) => {
           <Compass size={42} />
         </div>
 
-        <span className="eyebrow-pill">Route Not Found</span>
+        <span className="section-kicker">Route Not Found</span>
         <h1 className="notfound-code">404</h1>
         <h2 className="notfound-title">We couldn&apos;t locate that pathway</h2>
         <p className="notfound-text">
@@ -37,7 +37,7 @@ const NotFound = ({ message }) => {
             <ArrowLeft size={17} />
             <span>Career Discovery</span>
           </Link>
-          <Link to="/#career-library" className="btn btn-ghost">
+          <Link to="/careers" className="btn btn-ghost">
             <Layers size={17} />
             <span>Browse Careers</span>
           </Link>

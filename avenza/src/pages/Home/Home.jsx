@@ -1,8 +1,8 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowDownRight, ArrowRight, Compass, Layers, Sliders } from 'lucide-react';
-import { listCareers } from '../../services/careerService';
+import { fetchCareerStats } from '../../services/careerService';
 import MatchPreviewSection from '../../components/home/MatchPreviewSection';
 import CareerCategories from '../../components/home/CareerCategories';
 import RoadmapShowcase from '../../components/home/RoadmapShowcase';
@@ -13,13 +13,40 @@ import './Home.css';
 
 const CareerGalaxy3D = lazy(() => import('../../components/home/CareerGalaxy3D'));
 
-const TELEMETRY_ITEMS = [
-  { icon: Layers, value: `${listCareers().length} Roadmaps`, label: 'Structured learning paths' },
-  { icon: Sliders, value: '5 Factors', label: 'Transparent 100-pt match' },
-  { icon: Compass, value: '6 Steps', label: 'Auto-saved discovery flow' },
-];
-
 export default function Home() {
+  const [stats, setStats] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchCareerStats()
+      .then((data) => { if (active) setStats(data); })
+      .catch(() => { /* The hero falls back to neutral placeholders. */ });
+    return () => { active = false; };
+  }, []);
+
+  const telemetry = [
+    {
+      id: 'roadmaps',
+      icon: Layers,
+      value: stats?.careerCount ? `${stats.careerCount} Roadmaps` : '— Roadmaps',
+      label: stats?.roadmapStepCount
+        ? `${stats.roadmapStepCount} guided steps`
+        : 'Career Roadmaps',
+    },
+    {
+      id: 'factors',
+      icon: Sliders,
+      value: stats?.matchingFactorCount ? `${stats.matchingFactorCount} Factors` : '5 Factors',
+      label: 'Matching Factors',
+    },
+    {
+      id: 'steps',
+      icon: Compass,
+      value: stats?.assessmentStepCount ? `${stats.assessmentStepCount} Steps` : '6 Steps',
+      label: 'Assessment Steps',
+    },
+  ];
+
   return (
     <div className="home-page page-backdrop">
       <div className="page-grid-overlay" aria-hidden="true" />
@@ -60,12 +87,12 @@ export default function Home() {
             </div>
 
             <div className="hero-telemetry-strip">
-              {TELEMETRY_ITEMS.map(({ icon: Icon, value, label }) => (
-                <div key={value} className="telemetry-item">
-                  <span className="telemetry-icon">
-                    <Icon size={16} />
+              {telemetry.map(({ id, icon: Icon, value, label }) => (
+                <div key={id} className="telemetry-item">
+                  <span className="telemetry-icon" aria-hidden="true">
+                    <Icon size={17} />
                   </span>
-                  <div>
+                  <div className="telemetry-copy">
                     <strong>{value}</strong>
                     <span>{label}</span>
                   </div>
@@ -85,7 +112,7 @@ export default function Home() {
       {/* Live Interactive Matching Engine Simulator */}
       <MatchPreviewSection />
 
-      {/* All 14 Career Roadmaps Explorer */}
+      {/* Career catalogue preview (server-backed) */}
       <CareerCategories />
 
       {/* 3-Step Flow + Interactive Milestone Tree */}

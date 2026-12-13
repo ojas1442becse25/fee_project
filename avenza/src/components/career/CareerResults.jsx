@@ -6,7 +6,7 @@ import CareerCard from './CareerCard';
 import Button from '../ui/Button';
 import useSavedCareers from '../../hooks/useSavedCareers';
 
-const CareerResults = ({ results, allResults = results, isSample, onRestart }) => {
+const CareerResults = ({ results, allResults = results, profile = null, isSample, onRestart }) => {
   const { isSaved, toggleSave } = useSavedCareers();
   const [compareIds, setCompareIds] = useState([]);
 
@@ -33,7 +33,7 @@ const CareerResults = ({ results, allResults = results, isSample, onRestart }) =
     >
       <div className="results-header-pro">
         <div>
-          <span className="eyebrow-pill">Ranked Career Recommendations</span>
+          <span className="section-kicker">Ranked Recommendations</span>
           <h1>Top Career Matches</h1>
           <p>
             {isSample
@@ -54,6 +54,7 @@ const CareerResults = ({ results, allResults = results, isSample, onRestart }) =
             onToggleSave={toggleSave}
             isCompared={compareIds.includes(career.id)}
             onToggleCompare={() => toggleCompare(career.id)}
+            profileContext={profile}
           />
         ))}
       </div>
@@ -73,14 +74,25 @@ const CareerResults = ({ results, allResults = results, isSample, onRestart }) =
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => setCompareIds([])}
-            >
-              <X size={15} />
-              <span>Clear</span>
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              {comparedCareers.length >= 2 && (
+                <Link
+                  to={`/careers/compare?slugs=${comparedCareers.map((c) => c.slug).join(',')}`}
+                  className="btn btn-primary btn-sm"
+                >
+                  <span>Full Matrix &amp; AI Summary</span>
+                  <ArrowRight size={14} />
+                </Link>
+              )}
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setCompareIds([])}
+              >
+                <X size={15} />
+                <span>Clear</span>
+              </button>
+            </div>
           </div>
 
           <div className="compare-table-wrap">

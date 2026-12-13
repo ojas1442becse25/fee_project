@@ -3,7 +3,7 @@
    ========================================================================== */
 
 .career-categories-section {
-  padding: clamp(3.5rem, 6vw, 5.5rem) 0;
+  padding: clamp(2.5rem, 4.5vw, 3.75rem) 0;
   position: relative;
   z-index: 2;
   scroll-margin-top: 90px;
@@ -139,19 +139,6 @@
   gap: 0.45rem;
 }
 
-.category-demand-badge {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--accent-emerald);
-  background: rgba(52, 211, 153, 0.1);
-  border: 1px solid rgba(52, 211, 153, 0.28);
-  padding: 0.24rem 0.55rem;
-  border-radius: var(--radius-xs);
-}
-
 .category-bookmark-btn {
   width: 30px;
   height: 30px;
@@ -202,22 +189,6 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin-bottom: 1rem;
-}
-
-.category-skills-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.38rem;
-  margin-bottom: 1.1rem;
-}
-
-.mini-skill-chip {
-  padding: 0.22rem 0.55rem;
-  border-radius: var(--radius-xs);
-  background: rgba(148, 163, 184, 0.08);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  font-size: 0.74rem;
-  color: var(--text-secondary);
 }
 
 .category-salary-row {

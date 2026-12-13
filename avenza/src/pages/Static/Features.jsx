@@ -9,7 +9,6 @@ import {
   GitBranch,
   LayoutDashboard,
   Sliders,
-  Sparkles,
 } from 'lucide-react';
 import useDocumentTitle from '../../hooks/useDocumentTitle';
 import { getCareerBySlug } from '../../services/careerService';
@@ -48,16 +47,13 @@ export default function Features() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
         >
-          <span className="eyebrow-pill">
-            <Sparkles size={13} />
-            <span>Platform Capabilities</span>
-          </span>
+          <span className="section-kicker">Platform Capabilities</span>
           <h1 className="features-hero-title">
             Every tool you need from{' '}
             <span className="text-gradient">first question to roadmap.</span>
           </h1>
           <p className="features-hero-sub">
-            Explore how AVENZA captures your strengths, scores 14 real-world careers transparently, and organizes your shortlist inside a persistent workspace.
+            Explore how AVENZA captures your strengths, scores 60 real-world careers transparently, and organizes your shortlist inside a persistent workspace.
           </p>
 
           <nav className="features-anchor-pills" aria-label="Feature sections">
@@ -79,7 +75,7 @@ export default function Features() {
               </span>
               <h2>Six-Step Interactive Assessment</h2>
               <p>
-                Describe your education stage, stream, academic score, genuine interests, strengths, and entrance exam plans. Draft progress saves automatically to your device after every click so you never lose work.
+                Describe your education stage, stream, academic score, genuine interests, strengths, and entrance exam plans. Draft progress saves automatically after every step—locally as a guest, and to your account once signed in—so you never lose work.
               </p>
               <ul className="feature-bullet-list">
                 <li>
@@ -185,14 +181,14 @@ export default function Features() {
                 <GitBranch size={14} />
                 <span>03 · Sequenced Pathways</span>
               </span>
-              <h2>Structured 4-Stage Learning Roadmaps</h2>
+              <h2>Structured 5-Step Learning Roadmaps</h2>
               <p>
-                Every career profile links your school stream to concrete next steps: degree programs, core skills to build, sample salary ranges, growth outlook, and a 4-stage progression from Foundation to Career.
+                Every career profile links your school stream to concrete next steps: degree programs, core skills to build, sample salary ranges, growth outlook, and a 5-step progression from academic foundations to career entry.
               </p>
               <ul className="feature-bullet-list">
                 <li>
                   <Check size={15} />
-                  <span>Direct comparison across 14 diverse technology, medical, creative, &amp; public service fields</span>
+                  <span>Direct comparison across the full 60-career catalogue spanning technology, medical, creative, &amp; public service fields</span>
                 </li>
                 <li>
                   <Check size={15} />
@@ -232,7 +228,7 @@ export default function Features() {
               </span>
               <h2>Saved Shortlist &amp; Editable Profile</h2>
               <p>
-                Bookmark promising careers from results or catalog pages, edit your academic marks and strengths anytime from your Profile settings, and automatically migrate guest progress when you create a demo account.
+                Bookmark promising careers from results or catalog pages, edit your academic marks and strengths anytime from your Profile settings, and automatically migrate guest progress when you create an account.
               </p>
               <div className="feature-dual-actions">
                 <Link to="/dashboard/saved-careers" className="btn btn-primary">
@@ -253,7 +249,7 @@ export default function Features() {
                 </div>
                 <div className="mini-ws-row">
                   <span className="mini-ws-badge">Account Isolation</span>
-                  <p>Multiple demo accounts maintain separate workspaces cleanly inside LocalStorage.</p>
+                  <p>Separate student accounts keep their own profile, saved careers, and results isolated on the server.</p>
                 </div>
                 <div className="mini-ws-row">
                   <span className="mini-ws-badge">Live API Insight</span>

@@ -1,7 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Compass } from 'lucide-react';
 import FormStep from '../../components/career/FormStep';
 import AboutYouStep from '../../components/career/AboutYouStep';
 import AcademicBgStep from '../../components/career/AcademicBgStep';
@@ -13,7 +12,7 @@ import useCareerAssessment from '../../hooks/useCareerAssessment';
 import useDocumentTitle from '../../hooks/useDocumentTitle';
 import { buildAssessmentProfile, isAssessmentComplete } from '../../services/assessmentService';
 import { useDispatch } from 'react-redux';
-import { assessmentCompleted } from '../../store/appSlice';
+import { submitAssessment } from '../../store/appSlice';
 import './CareerDiscovery.css';
 
 const CareerDiscovery = () => {
@@ -36,6 +35,8 @@ const CareerDiscovery = () => {
 
   const stepTopRef = useRef(null);
   const previousStep = useRef(currentStep);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   useEffect(() => {
     if (previousStep.current !== currentStep) {
@@ -48,10 +49,18 @@ const CareerDiscovery = () => {
     }
   }, [currentStep, reduceMotion]);
 
-  const handleSubmit = () => {
-    if (currentStep !== totalSteps || !isAssessmentComplete(formData)) return;
-    dispatch(assessmentCompleted(buildAssessmentProfile(formData)));
-    navigate('/career-recommendations');
+  const handleSubmit = async () => {
+    if (currentStep !== totalSteps || !isAssessmentComplete(formData) || submitting) return;
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      await dispatch(submitAssessment(buildAssessmentProfile(formData)));
+      navigate('/career-recommendations');
+    } catch (error) {
+      setSubmitError(error.message || 'Your assessment could not be saved. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const renderStep = () => {
@@ -67,7 +76,7 @@ const CareerDiscovery = () => {
       case 5:
         return <GoalsStepNew formData={formData} toggleOption={toggleOption} selectOption={selectOption} />;
       case 6:
-        return <ProfileSummary formData={formData} onSubmit={handleSubmit} />;
+        return <ProfileSummary formData={formData} onSubmit={handleSubmit} submitting={submitting} />;
       default:
         return null;
     }
@@ -84,15 +93,17 @@ const CareerDiscovery = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <span className="eyebrow-pill">
-            <Compass size={13} />
-            <span>Guided Assessment · Auto-Saved Locally</span>
-          </span>
+          <span className="section-kicker">Guided Assessment · Draft Auto-Saved</span>
           <h1>Career Discovery</h1>
           <p>
             Answer six focused steps about your education, interests, strengths, and career direction.
+            Signed-in submissions save to your account history; guests get an instant scored preview.
           </p>
         </motion.header>
+
+        {submitError && (
+          <p className="assessment-submit-error" role="alert">{submitError}</p>
+        )}
 
         <FormStep
           step={currentStep}

@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2, SlidersHorizontal } from 'lucide-react';
 import { getRecommendations } from '../../services/recommendationService';
+import { recommendationApi } from '../../services/api';
 import './MatchPreviewSection.css';
 
 const SAMPLE_PROFILES = [
@@ -61,42 +62,58 @@ const SAMPLE_PROFILES = [
 
 export default function MatchPreviewSection() {
   const [selectedId, setSelectedId] = useState(SAMPLE_PROFILES[0].id);
+  const [previewState, setPreviewState] = useState({ id: null, results: null, engine: 'local' });
 
   const activePreset = SAMPLE_PROFILES.find((item) => item.id === selectedId) || SAMPLE_PROFILES[0];
-  const matches = useMemo(
+  const localMatches = useMemo(
     () => getRecommendations(activePreset.profile, 3),
     [activePreset]
   );
+
+  useEffect(() => {
+    let active = true;
+    recommendationApi.preview(activePreset.profile, 3)
+      .then((data) => {
+        if (!active) return;
+        if (Array.isArray(data?.results) && data.results.length) {
+          setPreviewState({ id: activePreset.id, results: data.results, engine: 'server' });
+        }
+      })
+      .catch(() => {
+        if (active) setPreviewState({ id: activePreset.id, results: null, engine: 'local' });
+      });
+    return () => { active = false; };
+  }, [activePreset]);
+
+  const engine = previewState.id === activePreset.id ? previewState.engine : 'local';
+  const matches = previewState.id === activePreset.id && previewState.results
+    ? previewState.results
+    : localMatches;
 
   return (
     <section className="match-preview-section" aria-label="Interactive Matching Preview">
       <div className="container">
         <div className="section-heading-row">
           <div>
-            <span className="eyebrow-pill">
-              <Sparkles size={12} />
-              <span>Live Scoring Engine</span>
-            </span>
+            <span className="section-kicker">Match Engine</span>
             <h2 className="section-heading-title">
-              Transparent matching, calculated from real profile signals.
+              See how your career matches are calculated.
             </h2>
           </div>
           <p className="section-heading-copy">
-            Test how AVENZA scores academic stream, interests, strengths, goals, and marks across 14 careers in real time.
+            Explore how your academic background, interests, strengths, and goals influence your career recommendations.
           </p>
         </div>
 
         <div className="match-simulator-window surface-card">
           <div className="simulator-toolbar">
-            <div className="simulator-dots" aria-hidden="true">
-              <span />
-              <span />
-              <span />
+            <div className="simulator-toolbar-meta">
+              <span className={`simulator-status-dot${engine === 'server' ? ' online' : ''}`} aria-hidden="true" />
+              <span className="simulator-title">
+                <SlidersHorizontal size={13} />
+                <span>{engine === 'server' ? 'Live Match Engine · Connected' : 'Offline Sample Preview · Demo Mode'}</span>
+              </span>
             </div>
-            <span className="simulator-title">
-              <SlidersHorizontal size={13} />
-              <span>careerMatcher.js · Interactive Preview</span>
-            </span>
             <div className="simulator-presets" role="group" aria-label="Choose a sample student profile">
               {SAMPLE_PROFILES.map((preset) => (
                 <button
@@ -204,30 +221,32 @@ export default function MatchPreviewSection() {
                       <span>{career.personalReason}</span>
                     </p>
 
-                    <div className="sim-factors-grid" aria-label="Score contribution breakdown">
-                      {[
-                        ['Stream', career.matchDetails.stream, 25],
-                        ['Interests', career.matchDetails.interests, 25],
-                        ['Skills', career.matchDetails.skills, 25],
-                        ['Goal & Prefs', career.matchDetails.goal, 15],
-                        ['Marks', career.matchDetails.marks, 10],
-                      ].map(([factor, pts, max]) => (
-                        <div key={factor} className="factor-mini">
-                          <div className="factor-mini-head">
-                            <span>{factor}</span>
-                            <span>
-                              {pts}/{max}
-                            </span>
+                    {idx === 0 && (
+                      <div className="sim-factors-grid" aria-label="Score contribution breakdown">
+                        {[
+                          ['Stream', career.matchDetails.stream, 25],
+                          ['Interests', career.matchDetails.interests, 25],
+                          ['Skills', career.matchDetails.skills, 25],
+                          ['Goal & Prefs', career.matchDetails.goal, 15],
+                          ['Marks', career.matchDetails.marks, 10],
+                        ].map(([factor, pts, max]) => (
+                          <div key={factor} className="factor-mini">
+                            <div className="factor-mini-head">
+                              <span>{factor}</span>
+                              <span>
+                                {pts}/{max}
+                              </span>
+                            </div>
+                            <div className="factor-mini-track">
+                              <div
+                                className="factor-mini-fill"
+                                style={{ width: `${Math.round((pts / max) * 100)}%` }}
+                              />
+                            </div>
                           </div>
-                          <div className="factor-mini-track">
-                            <div
-                              className="factor-mini-fill"
-                              style={{ width: `${Math.round((pts / max) * 100)}%` }}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    )}
 
                     <div className="sim-row-footer">
                       <Link to={`/career/${career.slug}`} className="sim-roadmap-link">

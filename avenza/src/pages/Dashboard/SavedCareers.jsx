@@ -17,14 +17,11 @@ const SavedCareers = () => {
     >
       <div className="dash-page-header surface-card dash-page-header-row">
         <div>
-          <span className="eyebrow-pill">
-            <Bookmark size={12} />
-            <span>Shortlist</span>
-          </span>
+          <span className="section-kicker">Shortlist</span>
           <h1 className="dash-welcome-title">Saved Careers</h1>
           <p className="dash-welcome-sub">
             Your bookmarked career roadmaps — {savedCount}{' '}
-            {savedCount === 1 ? 'pathway' : 'pathways'} saved locally.
+            {savedCount === 1 ? 'pathway' : 'pathways'} saved to your account.
           </p>
         </div>
 
@@ -49,7 +46,7 @@ const SavedCareers = () => {
               <span>Take Career Assessment</span>
               <ArrowRight size={16} />
             </Link>
-            <Link to="/#career-library" className="btn btn-secondary">
+            <Link to="/careers" className="btn btn-secondary">
               <span>Explore Directory</span>
             </Link>
           </div>

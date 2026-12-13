@@ -3,7 +3,7 @@
    ========================================================================== */
 
 .cta-section {
-  padding: clamp(3rem, 5vw, 4.5rem) 0 clamp(4.5rem, 7vw, 6.5rem);
+  padding: clamp(2.5rem, 4.5vw, 3.5rem) 0 clamp(3.5rem, 5.5vw, 4.75rem);
   position: relative;
   z-index: 2;
 }
@@ -14,25 +14,24 @@
   border-radius: var(--radius-2xl);
   padding: clamp(2.5rem, 5vw, 4.25rem) clamp(1.5rem, 4vw, 3.5rem);
   background: linear-gradient(155deg, rgba(15, 23, 42, 0.92) 0%, rgba(10, 16, 32, 0.98) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  box-shadow: var(--shadow-lg), var(--shadow-glow-cyan), var(--inset-highlight);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  box-shadow: var(--shadow-lg), var(--inset-highlight);
   text-align: center;
 }
 
 .cta-ambient-glow {
   position: absolute;
-  top: -35%;
+  top: -30%;
   left: 50%;
   transform: translateX(-50%);
   width: min(760px, 110%);
-  height: 360px;
+  height: 320px;
   background: radial-gradient(
     ellipse at center,
-    rgba(59, 130, 246, 0.26) 0%,
-    rgba(56, 189, 248, 0.12) 45%,
-    transparent 75%
+    rgba(59, 130, 246, 0.16) 0%,
+    rgba(56, 189, 248, 0.06) 48%,
+    transparent 74%
   );
-  filter: blur(48px);
   pointer-events: none;
 }
 

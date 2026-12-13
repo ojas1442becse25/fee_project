@@ -15,7 +15,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  Sparkles,
   Brain,
 } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -45,6 +44,12 @@ const validateField = (field, value, mode) => {
   } else if (field === 'password') {
     if (!value) {
       error = 'Password is required.';
+    } else if (mode === 'register') {
+      if (value.length < 8) {
+        error = 'Password must be at least 8 characters.';
+      } else if (!/[A-Za-z]/.test(value) || !/[0-9]/.test(value)) {
+        error = 'Password must include letters and at least one number.';
+      }
     } else if (value.length < 6) {
       error = 'Password must be at least 6 characters.';
     }
@@ -53,9 +58,9 @@ const validateField = (field, value, mode) => {
 };
 
 const WORKSPACE_BENEFITS = [
-  'Syncs guest assessment answers & saved careers automatically',
-  'Edit academic marks, stream, and strengths anytime',
-  'Track bookmarked career roadmaps across sessions',
+  'Sync assessment preferences, scores, and profile across devices',
+  'Compare career paths, entrance exams, and college fees side by side',
+  'Track study milestones, scholarships, budgets, and AI guidance',
 ];
 
 export default function Login() {
@@ -134,17 +139,14 @@ export default function Login() {
       <div className="container login-container">
         {/* Left: Product Workspace Showcase */}
         <aside className="login-showcase">
-          <span className="eyebrow-pill">
-            <Sparkles size={13} />
-            <span>Personal Workspace</span>
-          </span>
+          <span className="section-kicker">Personal Workspace</span>
 
           <h2 className="showcase-title">
             Keep your career discovery <span className="text-gradient">organized in one place.</span>
           </h2>
 
           <p className="showcase-desc">
-            Sign in or create a local demo workspace to persist your assessment profile, revisit match breakdowns, and manage your saved career shortlist.
+            Sign in to persist your assessment profile in MySQL, revisit match breakdowns, and manage your saved career shortlist from any device.
           </p>
 
           <div className="showcase-card surface-card">
@@ -153,7 +155,7 @@ export default function Login() {
                 <Brain size={20} />
               </div>
               <div className="showcase-card-title-group">
-                <span className="showcase-card-label">Sample Catalog Preview</span>
+                <span className="showcase-card-label">Featured Career Pathway</span>
                 <span className="showcase-card-career">{showcaseCareer.title}</span>
               </div>
               <span className="showcase-live-pill">{showcaseCareer.growth} Growth</span>
@@ -206,12 +208,12 @@ export default function Login() {
               <BrandMark size={24} />
             </div>
             <h1 className="login-title">
-              {mode === 'login' ? 'Welcome back' : 'Create demo account'}
+              {mode === 'login' ? 'Welcome back' : 'Create account'}
             </h1>
             <p className="login-subtitle">
               {mode === 'login'
-                ? 'Sign in to access your assessment results, saved careers, and profile.'
-                : 'Create a local workspace to track your assessment and saved career roadmaps.'}
+                ? 'Sign in to access your assessment results, saved careers, roadmaps and profile.'
+                : 'Create a secure account to track your assessment and saved career roadmaps.'}
             </p>
           </div>
 
@@ -293,7 +295,7 @@ export default function Login() {
 
             <div className="login-field">
               <label htmlFor="login-email" className="field-label">
-                Demo Email <span className="field-required">*</span>
+                Email <span className="field-required">*</span>
               </label>
               <div className={`field-input ${fieldErrors.email ? 'has-error' : ''}`}>
                 <Mail size={17} className="field-icon" aria-hidden="true" />
@@ -325,14 +327,16 @@ export default function Login() {
                 <label htmlFor="login-password" className="field-label">
                   Password <span className="field-required">*</span>
                 </label>
-                <span className="field-hint">6+ characters</span>
+                <span className="field-hint">
+                  {mode === 'register' ? '8+ chars · letters & numbers' : '8+ characters'}
+                </span>
               </div>
               <div className={`field-input password-field ${fieldErrors.password ? 'has-error' : ''}`}>
                 <Lock size={17} className="field-icon" aria-hidden="true" />
                 <input
                   id="login-password"
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="At least 6 characters"
+                  placeholder={mode === 'register' ? 'At least 8 chars (letters + number)' : 'Enter your password'}
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
@@ -378,7 +382,9 @@ export default function Login() {
 
           <div className="login-security-tag">
             <ShieldCheck size={15} className="security-icon" />
-            <span>Browser-only demo. Use a fictional email and a password used only here.</span>
+            <span>
+              Protected cookie-backed session · Register a new student account or sign in with your workspace email
+            </span>
           </div>
 
           <Link to="/" className="login-link-back">

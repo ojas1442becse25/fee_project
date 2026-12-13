@@ -1,20 +1,24 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { selectSignedOutAtLocation, selectUser } from '../../store/appSlice';
+import { selectIsAdmin, selectSessionStatus } from '../../store/appSlice';
 
-// ProtectedRoute
-// --------------
-// Guards routes that require a logged-in user (the /dashboard section).
-// If the user is not logged in it redirects to /login and remembers the
-// page they wanted so login can send them back.
-const ProtectedRoute = () => {
-  const user = useSelector(selectUser);
-  const signedOutAt = useSelector(selectSignedOutAtLocation);
+// Guards authenticated areas. Admin-only routes can be wrapped with
+// `adminOnly` so the server-side role check is mirrored in the UI.
+const ProtectedRoute = ({ adminOnly = false }) => {
+  const status = useSelector(selectSessionStatus);
+  const isAdmin = useSelector(selectIsAdmin);
   const location = useLocation();
 
-  if (!user) {
-    if (signedOutAt === location.key) return <Navigate to="/" replace />;
+  if (status === 'loading') {
+    return <p className="route-loading" role="status">Checking your session…</p>;
+  }
+
+  if (status !== 'authenticated') {
     return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
+  if (adminOnly && !isAdmin) {
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <Outlet />;
